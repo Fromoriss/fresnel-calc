@@ -8,6 +8,7 @@
 :root{--bg:#eef2f4;--panel:#fff;--ink:#14232b;--muted:#5b6b73;--line:#cfd8dc;--accent:#0b6e8a;--z1:rgba(11,110,138,.30);--z2:rgba(11,110,138,.17);--z3:rgba(11,110,138,.10);--warn:#b4532a;--ground:#3f7d20;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--panel:#16252d;--ink:#e3edf1;--muted:#97aab3;--line:#2a3d47;--accent:#4cc3e0;--z1:rgba(76,195,224,.32);--z2:rgba(76,195,224,.18);--z3:rgba(76,195,224,.10);--warn:#f0a070;--ground:#9ad45a;color-scheme:dark}}
 *{box-sizing:border-box}
+a{color:var(--accent)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
 main{max-width:1120px;margin:0 auto;padding:28px 18px 48px}
 h1{font-size:1.6rem;margin:0 0 4px}
@@ -52,20 +53,18 @@ h2{font-size:1.05rem;margin:0 0 12px}
 .sw-gr{height:0;border-top:4px solid var(--ground)}
 .sw-r{height:14px;width:0;border-left:2px solid var(--ink);margin-left:16px;margin-right:18px}
 
-a{color:var(--accent)}
 canvas{touch-action:none}
 #cv{cursor:crosshair}
-#cv2{height:240px}
 :root{--ob:rgba(180,83,42,.35)}
 @media (prefers-color-scheme:dark){:root{--ob:rgba(240,160,112,.35)}}
-.sw-ob{background:var(--ob);border:2px solid var(--warn);border-radius:50%;width:16px;height:16px;margin-left:10px;margin-right:10px;margin-top:3px}
-.sw-cur{height:0;border-top:3px solid var(--accent)}
+.sw-ob{background:var(--warn);clip-path:polygon(50% 0,100% 100%,0 100%);width:22px;height:16px;margin-left:7px;margin-right:7px;margin-top:2px}
+td input{width:auto;margin:0}
 </style>
 </head>
 <body>
 <main>
 <h1>Перешкоди між антенами</h1>
-<p class="lead">Поставте перешкоду на трасі (клікніть або потягніть по малюнку) і подивіться, як вона перекриває зони Френеля та змінює рівень сигналу. <a href="index.html">← До калькулятора зон</a></p>
+<p class="lead">Поставте перешкоду на трасі (клікніть або потягніть по малюнку) і подивіться, які зони вона перекриває та як змінюється сигнал. <a href="index.html">← До калькулятора зон</a> · <a href="map.html">Траса на мапі →</a></p>
 <div class="grid">
 <div class="col">
   <section class="panel" aria-label="Вхідні дані">
@@ -75,11 +74,9 @@ canvas{touch-action:none}
     <label for="h1">Висота передавальної антени, м</label><input id="h1" type="number" value="30" min="0" step="any">
     <label for="h2">Висота приймальної антени, м</label><input id="h2" type="number" value="30" min="0" step="any">
     <h2 style="margin-top:20px">Перешкода</h2>
-    <label for="sh" style="margin-top:0">Форма</label>
-    <select id="sh" style="width:100%"><option value="disc">Диск / куля (обмежена в ширину)</option><option value="strip">Циліндр / хребет (необмежена ширина)</option></select>
-    <label for="d">Діаметр перешкоди d, м</label><input id="d" type="number" value="20" min="0.1" step="any">
+    <label for="d" style="margin-top:0">Ширина основи b, м</label><input id="d" type="number" value="300" min="0.1" step="any">
     <label for="x">Відстань від передавача r₀, км</label><input id="x" type="number" value="5" step="any">
-    <label for="ho">Висота центра перешкоди, м</label><input id="ho" type="number" value="30" step="any">
+    <label for="ho">Висота вершини h<sub>п</sub>, м (від землі)</label><input id="ho" type="number" value="25" min="0" step="any">
     <label for="A">Поглинання матеріалу A, дБ (60 — майже непрозора)</label><input id="A" type="number" value="60" min="0" step="any">
     <div class="err" id="err" role="alert"></div>
   </section>
@@ -88,10 +85,11 @@ canvas{touch-action:none}
     <div class="fx"><p>Положення перешкоди відносно прямої видимості</p><code>u = h<sub>п</sub> − h(r₀)</code><small id="s1"></small></div>
     <div class="fx"><p>Радіус n-ї зони в місці перешкоди</p><code>R<sub>n</sub> = √( n · λ · r₀ · ρ₀ / (r₀ + ρ₀) )</code><small id="s2"></small></div>
     <div class="fx"><p>Пропускання матеріалу</p><code>T = 10<sup>−A/20</sup></code><small id="s3"></small></div>
-    <div class="fx"><p>Диск / куля (інтеграл за s = ρ² / (λ·L))</p><code>E/E₀ = 1 − jπ · (1 − T) · ∫ f(s) · e<sup>−jπs</sup> ds</code><small>L = r₀ρ₀/(r₀ + ρ₀); f(s) — частка кола радіуса ρ, закрита перешкодою</small></div>
-    <div class="fx"><p>Циліндр / хребет (інтеграл Френеля)</p><code>E/E₀ = 1 − ½(1 + j)(1 − T) · ∫ e<sup>−jπν²/2</sup> dν</code><small>ν від (u − d/2) до (u + d/2), де ν = h · √( 2(r₀ + ρ₀) / (λ · r₀ · ρ₀) )</small></div>
-    <div class="fx"><p>Інтерференція зон</p><code>E ≈ E₁ − E₂ + E₃ − E₄ + …</code><small>Закриття парних зон підсилює поле, непарних — послаблює</small></div>
-    <div class="fx"><p>Зміна рівня сигналу</p><code>L = −20 · lg |E / E₀|, дБ</code><small id="s7"></small></div>
+    <div class="fx"><p>Перекриття зони n</p><code>f<sub>n</sub> = S<sub>закр.n</sub> / S<sub>n</sub></code><small>Частка площі кільця зони n нижче вершини перешкоди (0…1). Для кола радіуса ρ: f(ρ) = 1 − arccos(u/ρ)/π</small></div>
+    <div class="fx"><p>Параметр дифракції на вершині</p><code>ν = u · √( 2(r₀ + ρ₀) / (λ · r₀ · ρ₀) )</code><small id="s4"></small></div>
+    <div class="fx"><p>Поле за непрозорою вершиною (інтеграл Френеля)</p><code>E<sub>п</sub>/E₀ = (1 + j)/2 · ∫<sub>ν</sub><sup>∞</sup> e<sup>−jπt²/2</sup> dt</code><small id="s5"></small></div>
+    <div class="fx"><p>Поле в приймачі з поглинанням і закритими вручну зонами</p><code>E/E₀ = 1 − (1 − T)(1 − E<sub>п</sub>/E₀) − 2(1 − T) · Σ (−1)<sup>n+1</sup> (1 − f<sub>n</sub>)</code><small>Сума — лише за зонами, закритими галочкою: непарні зменшують E, парні збільшують</small><small id="s7"></small></div>
+    <div class="fx"><p>Зміна рівня сигналу</p><code>L = −20 · lg |E / E₀|, дБ</code><small id="s6"></small></div>
   </section>
 </div>
 <div class="col">
@@ -100,47 +98,46 @@ canvas{touch-action:none}
     <div class="res">
       <div><b id="rl">—</b><span>зміна сигналу, дБ (мінус — підсилення)</span></div>
       <div><b id="rm">—</b><span>|E/E₀| — амплітуда відносно вільного простору</span></div>
-      <div><b id="ru">—</b><span>u — висота центра над прямою видимістю, м</span></div>
+      <div><b id="ru">—</b><span>u — висота вершини над прямою видимістю, м</span></div>
       <div><b id="rr">—</b><span>R₁ у місці перешкоди, м</span></div>
     </div>
     <p class="note" id="c60"></p>
     <p class="note" id="concl" style="color:var(--ink)"></p>
-    <table><thead><tr><th>Зона n</th><th>Радіус R<sub>n</sub>, м</th><th>Перекрито, %</th><th>Знак у E</th></tr></thead><tbody id="tb"></tbody></table>
-  </section>
-  <section class="panel" aria-label="Залежність від висоти">
-    <h2>Втрати залежно від висоти перешкоди</h2>
-    <canvas id="cv2" role="img" aria-label="Графік втрат від висоти перешкоди"></canvas>
+    <table>
+      <thead><tr><th>Зона n</th><th>Радіус R<sub>n</sub>, м</th><th>Перекрито, %</th><th>Закрити повністю</th><th>ΔE/E₀ (метод зон)</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
   </section>
   <section class="panel" aria-label="Пояснення до малюнка">
-    <h2>Пояснення до малюнків</h2>
+    <h2>Пояснення до малюнка</h2>
     <ul class="legend">
-      <li><i class="sw sw-ob"></i><span>Помаранчевий круг — перешкода діаметром d. Тягніть його по малюнку або задайте r₀ і висоту в полях.</span></li>
+      <li><i class="sw sw-ob"></i><span>Помаранчевий трикутник — перешкода (пагорб, хребет) з вершиною на висоті h<sub>п</sub> і основою b на землі. Тягніть його по малюнку або задайте r₀ і висоту в полях.</span></li>
       <li><i class="sw sw-los"></i><span>Суцільна лінія — пряма видимість між антенами.</span></li>
       <li><i class="sw sw-z1"></i><span>Заливка — зони Френеля 1–3 (чим темніша, тим менший номер).</span></li>
       <li><i class="sw sw-dash"></i><span>Пунктир — межа 60% першої зони.</span></li>
       <li><i class="sw sw-gr"></i><span>Товста зелена лінія — земля.</span></li>
-      <li><i class="sw sw-cur"></i><span>Нижній графік: зміна сигналу, коли перешкоду піднімають або опускають. Хвилясті піки — інтерференція зон: коли край перешкоди відкриває чи закриває наступну зону, поле то зростає, то падає. Крапка — поточне положення.</span></li>
     </ul>
-    <p class="note">Модель скалярна (Френеля–Кірхгофа): тонкий екран у площині, перпендикулярній трасі, без відбиття від землі. Круг на малюнку намальовано в масштабі висот, а по горизонталі профіль стиснуто. Ідеально непрозорий диск точно на осі дає «пляму Пуассона»: у центрі тіні поле майже таке, як без перешкоди. Для хребта чи стіни, що тягнуться поперек траси, обирайте форму «Циліндр / хребет».</p>
+    <p class="note">У таблиці галочкою можна закрити зону повністю (як у лабораторній роботі): наприклад, усі парні зони. Втрати на вершині рахуються точно, інтегралом Френеля (метод «гострого краю»). Ручне закриття зон і стовпчик ΔE/E₀ рахуються методом зон, де всі зони вважаються однаковими за амплітудою, тому вони дають оцінку, а не точне значення. Перешкода вважається гострим краєм: у площині вершини вона закриває все, що нижче h<sub>п</sub>, по всій ширині траси. Ширина основи b впливає лише на малюнок. По горизонталі профіль стиснуто, тому трикутник має мінімальну видиму ширину.</p>
   </section>
 </div>
 </div>
 </main>
 <script>
-const C = 3e8, PI = Math.PI;
+const C = 3e8, PI = Math.PI, NZ = 10;
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 2) => v.toLocaleString("uk-UA", {maximumFractionDigits: d});
 const fresnelR = (n, lam, r0, p0) => Math.sqrt(n * lam * r0 * p0 / (r0 + p0));
+const forced = Array(NZ).fill(false);
 let P = null, G = null;
 
 function read() {
   const g = id => parseFloat($(id).value);
   const p = {D: g("D") * 1000, lam: C / (g("f") * g("u") * 1e6), h1: g("h1"), h2: g("h2"),
-    d: g("d"), x: g("x") * 1000, ho: g("ho"), A: g("A"), shape: $("sh").value};
+    d: g("d"), x: g("x") * 1000, ho: g("ho"), A: g("A")};
   if (!(p.D > 0 && p.lam > 0)) return "Вкажіть додатні відстань і частоту.";
   if (!(p.h1 >= 0 && p.h2 >= 0)) return "Висоти антен мають бути невід’ємними.";
-  if (!(p.d > 0)) return "Діаметр перешкоди має бути більшим за нуль.";
-  if (!(p.A >= 0) || isNaN(p.ho)) return "Перевірте висоту та поглинання перешкоди.";
+  if (!(p.d > 0)) return "Ширина основи має бути більшою за нуль.";
+  if (!(p.A >= 0) || !(p.ho >= 0)) return "Висота вершини та поглинання мають бути невід’ємними.";
   if (!(p.x > 0 && p.x < p.D)) return "Перешкода має стояти між антенами: 0 < r₀ < r₀ + ρ₀.";
   p.T = Math.pow(10, -p.A / 20);
   p.los = x => p.h1 + (p.h2 - p.h1) * x / p.D;
@@ -148,88 +145,78 @@ function read() {
   return p;
 }
 
-// частка кола радіуса rho (центр на осі), закрита перешкодою (центр на відстані u від осі, радіус a)
-function frac(shape, rho, u, a) {
-  if (shape === "strip") {
-    const c = v => Math.max(-1, Math.min(1, v / rho));
-    return (Math.asin(c(u + a)) - Math.asin(c(u - a))) / PI;
-  }
-  const w = Math.abs(u);
-  if (rho <= a - w) return 1;
-  if (rho >= a + w) return 0;
-  return Math.acos(Math.max(-1, Math.min(1, (rho * rho + w * w - a * a) / (2 * rho * w)))) / PI;
+// частка кола радіуса rho (центр на осі), що лежить нижче вершини перешкоди (вершина на u від осі)
+function frac(rho, u) {
+  if (u >= rho) return 1;
+  if (u <= -rho) return 0;
+  return 1 - Math.acos(u / rho) / PI;
 }
-
-// комплексне E/E0 для перешкоди на відстані u від прямої видимості
-function field(p, u, cap) {
-  const a = p.d / 2, k = 1 - p.T, lL = p.lL;
-  if (p.shape === "strip") {
-    const c = Math.sqrt(2 / lL), v1 = (u - a) * c, v2 = (u + a) * c;
-    const vm = Math.max(Math.abs(v1), Math.abs(v2), 1);
-    const n = Math.min(cap, Math.max(400, Math.ceil((v2 - v1) * vm * 30))), dv = (v2 - v1) / n;
-    let re = 0, im = 0;
-    for (let i = 0; i < n; i++) { const v = v1 + (i + .5) * dv, ph = PI * v * v / 2; re += Math.cos(ph) * dv; im -= Math.sin(ph) * dv; }
-    return [1 - k * (re - im) / 2, -k * (re + im) / 2];
-  }
-  const smax = Math.pow(Math.abs(u) + a, 2) / lL;
-  const n = Math.min(cap, Math.max(300, Math.ceil(smax / 0.04))), ds = smax / n;
-  let R = 0, Q = 0;
-  for (let i = 0; i < n; i++) {
-    const s = (i + .5) * ds, f = frac("disc", Math.sqrt(s * lL), u, a);
-    R += f * Math.cos(PI * s) * ds; Q += f * Math.sin(PI * s) * ds;
-  }
-  return [1 - k * PI * Q, -k * PI * R];
-}
-const lossDB = e => -10 * Math.log10(Math.max(e[0] * e[0] + e[1] * e[1], 1e-12));
-
+// частка площі кільця зони n, закрита перешкодою
 function zoneCov(p, n, u) {
   const N = 300; let sum = 0;
-  for (let i = 0; i < N; i++) sum += frac(p.shape, Math.sqrt((n - 1 + (i + .5) / N) * p.lL), u, p.d / 2) / N;
+  for (let i = 0; i < N; i++) sum += frac(Math.sqrt((n - 1 + (i + .5) / N) * p.lL), u) / N;
   return sum;
+}
+
+// інтеграли Френеля C(ν) = ∫₀^ν cos(πt²/2) dt, S(ν) = ∫₀^ν sin(πt²/2) dt (метод Сімпсона)
+function fresnelCS(v) {
+  const n = 2 * Math.ceil(Math.max(200, Math.abs(v) * Math.abs(v) * 40) / 2), h = v / n;
+  let c = 0, s = 0;
+  for (let i = 0; i <= n; i++) {
+    const t = i * h, w = i === 0 || i === n ? 1 : i % 2 ? 4 : 2, ph = Math.PI * t * t / 2;
+    c += w * Math.cos(ph); s += w * Math.sin(ph);
+  }
+  return [c * h / 3, s * h / 3];
 }
 
 function update() {
   const p = read();
   if (typeof p === "string") { $("err").textContent = p; return; }
   $("err").textContent = ""; P = p;
-  const u = p.ho - p.los(p.x), a = p.d / 2, r1 = fresnelR(1, p.lam, p.x, p.D - p.x);
-  const e = field(p, u, 400000), L = lossDB(e);
-  $("rl").textContent = fmt(L); $("rm").textContent = fmt(Math.sqrt(e[0] * e[0] + e[1] * e[1]), 3);
+  const u = p.ho - p.los(p.x), r1 = fresnelR(1, p.lam, p.x, p.D - p.x);
+  const cov = Array.from({length: NZ}, (_, i) => zoneCov(p, i + 1, u));
+  const fz = cov.map((c, i) => forced[i] ? 1 : c);
+  const delta = fz.map((f, i) => -2 * (1 - p.T) * f * ((i + 1) % 2 ? 1 : -1));
+  const nu = u * Math.sqrt(2 / p.lL), [Cn, Sn] = fresnelCS(nu), fa = 0.5 - Cn, fb = 0.5 - Sn;
+  const Ek = [(fa + fb) / 2, (fa - fb) / 2];
+  let man = 0; forced.forEach((on, i) => { if (on) man += ((i + 1) % 2 ? 1 : -1) * (1 - cov[i]); });
+  const E = [1 - (1 - p.T) * (1 - Ek[0]) - 2 * (1 - p.T) * man, (1 - p.T) * Ek[1]];
+  const aE = Math.hypot(E[0], E[1]), L = aE < 1e-6 ? Infinity : -20 * Math.log10(aE);
+  $("rl").textContent = isFinite(L) ? fmt(L) : "∞"; $("rm").textContent = fmt(aE, 3);
+  $("s4").textContent = `ν = ${fmt(u)} · √(2 / (${fmt(p.lam, 3)} · ${fmt(p.x)} · ${fmt(p.D - p.x)} / ${fmt(p.D)})) = ${fmt(nu, 3)}`;
+  $("s5").textContent = `|Eп/E₀| = ${fmt(Math.hypot(Ek[0], Ek[1]), 3)} (втрати на вершині ${fmt(-20 * Math.log10(Math.max(Math.hypot(Ek[0], Ek[1]), 1e-6)))} дБ без поглинання та галочок)`;
+  $("s7").textContent = `T = ${fmt(p.T, 4)}, Σ за закритими зонами = ${fmt(man, 3)} → |E/E₀| = ${fmt(aE, 3)}`;
   $("ru").textContent = fmt(u); $("rr").textContent = fmt(r1);
-  $("s1").textContent = `h(r₀) = ${fmt(p.los(p.x))} м, u = ${fmt(p.ho)} − ${fmt(p.los(p.x))} = ${fmt(u)} м`;
+  $("s1").textContent = `h(r₀) = ${fmt(p.los(p.x))} м, u = ${fmt(p.ho)} − ${fmt(p.los(p.x))} = ${fmt(u)} м (мінус — вершина нижче прямої видимості)`;
   $("s2").textContent = `r₀ = ${fmt(p.x)} м, ρ₀ = ${fmt(p.D - p.x)} м: R₁ = ${fmt(r1)} м`;
   $("s3").textContent = `A = ${fmt(p.A)} дБ → T = ${fmt(p.T, 4)}`;
-  $("s7").textContent = `|E/E₀| = ${fmt(Math.hypot(e[0], e[1]), 3)} → L = ${fmt(L)} дБ`;
-  const inside = Math.abs(u) - a < 0.6 * r1;
+  $("s6").textContent = isFinite(L) ? `L = −20 · lg ${fmt(aE, 3)} = ${fmt(L)} дБ` : "поле повністю гаситься";
+  const inside = u > -0.6 * r1;
   $("c60").style.color = inside ? "var(--warn)" : "";
   $("c60").textContent = inside ? "Перешкода заходить у 60% першої зони: трасу не можна вважати вільною."
                                 : "Перешкода поза 60% першої зони: траса вважається вільною.";
-  let odd = 0, even = 0, mx = 0, rows = "";
-  for (let n = 1; n <= 5; n++) {
-    const c = zoneCov(p, n, u); mx = Math.max(mx, c); n % 2 ? odd += c : even += c;
-    rows += `<tr><td>${n}</td><td>${fmt(fresnelR(n, p.lam, p.x, p.D - p.x))}</td><td>${fmt(c * 100, 1)}</td><td>${n % 2 ? "+" : "−"}</td></tr>`;
-  }
-  $("tb").innerHTML = rows;
-  $("concl").textContent = mx < 0.01 ? "Перешкода не перекриває зони 1–5: сигнал майже як у вільному просторі."
-    : L < -0.5 ? `Сигнал підсилюється на ${fmt(-L)} дБ: перекрито переважно протифазні (${even > odd ? "парні" : "сусідні"}) зони, і їхнє гасіння поля зникає.`
-    : L > 0.5 ? `Сигнал слабшає на ${fmt(L)} дБ: перекрито зони, що давали основний внесок${odd >= even ? " (переважно непарні)" : ""}.`
-    : "Втрати незначні: внески перекритих зон взаємно компенсуються.";
-  draw(); draw2();
-}
-
-function setup(cv) {
-  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
-  cv.width = W * dpr; cv.height = H * dpr;
-  const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  g.font = "12px system-ui, sans-serif";
-  return {g, W, H, css: n => getComputedStyle(document.documentElement).getPropertyValue(n).trim()};
+  $("concl").textContent = Math.max(...fz) < 0.01 ? "Перешкода не перекриває зони 1–10: сигнал майже як у вільному просторі."
+    : !isFinite(L) ? "Внески закритих і відкритих зон точно гасять одне одного: сигнал зникає."
+    : L < -0.5 ? `Сигнал підсилюється на ${fmt(-L)} дБ. ` + (E[0] > 0
+        ? "Закриті переважно парні зони: вони були в протифазі з першою й віднімали від поля, тепер не заважають."
+        : "Поле змінило знак і за модулем зросло: закрито багато непарних зон, як у зонній пластинці.")
+    : L > 0.5 ? `Сигнал слабшає на ${fmt(L)} дБ: ` + (u > 0 ? "вершина вища за пряму видимість і закриває центр першої зони." : "вершина закриває нижню частину перших зон.")
+    : "Втрати незначні: внески закритих зон взаємно компенсуються.";
+  $("tb").innerHTML = fz.map((f, i) => `<tr><td>${i + 1}</td><td>${fmt(fresnelR(i + 1, p.lam, p.x, p.D - p.x))}</td><td>${fmt(f * 100, 1)}</td>` +
+    `<td><input type="checkbox" data-n="${i}"${forced[i] ? " checked" : ""} aria-label="Закрити зону ${i + 1}"></td>` +
+    `<td>${delta[i] > 0 ? "+" : ""}${fmt(delta[i], 3)}</td></tr>`).join("");
+  draw();
 }
 
 function draw() {
   if (!P) return;
-  const {D, lam, h1, h2, d, x, ho, los} = P, {g, W, H, css} = setup($("cv"));
+  const {D, lam, h1, h2, d, x, ho, los} = P, cv = $("cv"), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.font = "12px system-ui, sans-serif";
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const R = (k, t) => fresnelR(k, lam, t, D - t), Rm = R(3, D / 2);
-  const ymin = Math.min(0, Math.min(h1, h2) - Rm), ymax = Math.max(h1, h2) + Rm + d;
+  const ymin = Math.min(0, Math.min(h1, h2) - Rm), ymax = Math.max(h1, h2, ho) + Rm;
   const pad = {l: 46, r: 14, t: 12, b: 28}, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
   const X = t => pad.l + t / D * pw, Y = y => H - pad.b - (y - ymin) / (ymax - ymin) * ph;
   G = {D, ix: px => (px - pad.l) / pw * D, iy: py => ymin + (H - pad.b - py) / ph * (ymax - ymin)};
@@ -256,52 +243,25 @@ function draw() {
   g.beginPath(); g.moveTo(X(0), Y(h1)); g.lineTo(X(D), Y(h2)); g.moveTo(X(0), Y(0)); g.lineTo(X(0), Y(h1)); g.moveTo(X(D), Y(0)); g.lineTo(X(D), Y(h2)); g.stroke();
   g.fillStyle = css("--ink"); g.textAlign = "left"; g.fillText("Пер.", X(0) + 6, Y(h1) - 6);
   g.textAlign = "right"; g.fillText("Пр.", X(D) - 6, Y(h2) - 6);
-  // перешкода
-  const rad = d / 2 * ph / (ymax - ymin), cx = X(x), cy = Y(ho);
-  g.fillStyle = css("--ob"); g.strokeStyle = css("--warn"); g.lineWidth = 2;
-  g.beginPath(); g.arc(cx, cy, Math.max(rad, 3), 0, 2 * PI); g.fill(); g.stroke();
-  g.fillStyle = css("--ink"); g.textAlign = "left"; g.fillText("d = " + fmt(d) + " м", cx + Math.max(rad, 3) + 6, cy + 4);
-}
-
-function draw2() {
-  if (!P) return;
-  const {D, lam, h1, h2, d, x, ho, los} = P, {g, W, H, css} = setup($("cv2"));
-  const Rm = fresnelR(3, lam, D / 2, D / 2);
-  const ymin = Math.min(0, Math.min(h1, h2) - Rm), ymax = Math.max(h1, h2) + Rm + d;
-  const vals = [], M = 160;
-  for (let i = 0; i <= M; i++) { const h = ymin + (ymax - ymin) * i / M; vals.push(lossDB(field(P, h - los(x), 15000))); }
-  const lo = Math.max(-12, Math.min(...vals, 0)) - 1, hi = Math.min(45, Math.max(...vals, 6)) + 1;
-  const pad = {l: 46, r: 14, t: 12, b: 34}, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
-  const X = h => pad.l + (h - ymin) / (ymax - ymin) * pw, Y = v => H - pad.b - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * ph;
-  g.fillStyle = css("--muted"); g.strokeStyle = css("--line"); g.lineWidth = 1;
-  for (let i = 0; i <= 4; i++) {
-    const v = lo + (hi - lo) * i / 4, h = ymin + (ymax - ymin) * i / 4;
-    g.beginPath(); g.moveTo(pad.l, Y(v)); g.lineTo(W - pad.r, Y(v)); g.stroke();
-    g.textAlign = "right"; g.fillText(Math.round(v), pad.l - 6, Y(v) + 4);
-    g.textAlign = "center"; g.fillText(Math.round(h), X(h), H - 18);
-  }
-  g.textAlign = "center"; g.fillText("висота центра перешкоди, м  (вертикальна вісь: втрати, дБ)", pad.l + pw / 2, H - 4);
-  g.strokeStyle = css("--warn"); g.setLineDash([5, 4]); g.beginPath(); g.moveTo(pad.l, Y(0)); g.lineTo(W - pad.r, Y(0)); g.stroke(); g.setLineDash([]);
-  g.strokeStyle = css("--accent"); g.lineWidth = 2; g.beginPath();
-  vals.forEach((v, i) => g[i ? "lineTo" : "moveTo"](X(ymin + (ymax - ymin) * i / M), Y(v))); g.stroke();
-  g.strokeStyle = css("--muted"); g.lineWidth = 1; g.beginPath(); g.moveTo(X(los(x)), pad.t); g.lineTo(X(los(x)), H - pad.b); g.stroke();
-  g.fillStyle = css("--ink"); g.textAlign = "left"; g.fillText("пряма видимість", X(los(x)) + 4, pad.t + 10);
-  const cl = Math.max(ymin, Math.min(ymax, ho));
-  g.fillStyle = css("--warn"); g.beginPath(); g.arc(X(cl), Y(lossDB(field(P, ho - los(x), 15000))), 5, 0, 2 * PI); g.fill();
+  const hw = Math.max(d / 2 / D * pw, 8), cx = X(x), cy = Y(ho), gy = Y(0);
+  g.fillStyle = css("--ob"); g.strokeStyle = css("--warn"); g.lineWidth = 2; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(cx - hw, gy); g.lineTo(cx, cy); g.lineTo(cx + hw, gy); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = css("--ink"); g.textAlign = "left"; g.fillText("hп = " + fmt(ho) + " м", cx + 8, cy - 4);
 }
 
 const cv = $("cv"); let drag = false;
 function place(e) {
   if (!G) return;
   const r = cv.getBoundingClientRect(), t = Math.min(Math.max(G.ix(e.clientX - r.left), G.D * .002), G.D * .998);
-  $("x").value = +(t / 1000).toFixed(3); $("ho").value = +G.iy(e.clientY - r.top).toFixed(1); update();
+  $("x").value = +(t / 1000).toFixed(3); $("ho").value = +Math.max(0, G.iy(e.clientY - r.top)).toFixed(1); update();
 }
 cv.addEventListener("pointerdown", e => { drag = true; cv.setPointerCapture(e.pointerId); place(e); });
 cv.addEventListener("pointermove", e => { if (drag) place(e); });
 cv.addEventListener("pointerup", () => drag = false);
-["D", "f", "u", "h1", "h2", "sh", "d", "x", "ho", "A"].forEach(id => $(id).addEventListener("input", update));
-window.addEventListener("resize", () => { draw(); draw2(); });
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { draw(); draw2(); });
+$("tb").addEventListener("change", e => { forced[+e.target.dataset.n] = e.target.checked; update(); });
+["D", "f", "u", "h1", "h2", "d", "x", "ho", "A"].forEach(id => $(id).addEventListener("input", update));
+window.addEventListener("resize", draw);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 update();
 </script>
 </body>

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Траса на мапі</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#eef2f4;--panel:#fff;--ink:#14232b;--muted:#5b6b73;--line:#cfd8dc;--accent:#0b6e8a;--z1:rgba(11,110,138,.30);--z2:rgba(11,110,138,.17);--z3:rgba(11,110,138,.10);--warn:#b4532a;--ground:#3f7d20;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--panel:#16252d;--ink:#e3edf1;--muted:#97aab3;--line:#2a3d47;--accent:#4cc3e0;--z1:rgba(76,195,224,.32);--z2:rgba(76,195,224,.18);--z3:rgba(76,195,224,.10);--warn:#f0a070;--ground:#9ad45a;color-scheme:dark}}
+*{box-sizing:border-box}
+a{color:var(--accent)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 22px;max-width:62ch}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-size:.9rem;color:var(--muted);margin-top:12px}
+label:first-child{margin-top:0}
+.row{display:flex;gap:8px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select{width:auto}
+canvas{width:100%;height:320px;display:block}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.res div{border-top:2px solid var(--accent);padding-top:6px}
+.res b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.res span{font-size:.85rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:.92rem}
+th{color:var(--muted);font-weight:600}
+.note{color:var(--muted);font-size:.88rem;margin-top:14px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.chk input{width:auto;margin:0}
+.err{color:var(--warn);min-height:1.4em;margin-top:10px;font-size:.9rem}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+h2{font-size:1.05rem;margin:0 0 12px}
+.fx{border:1px solid var(--accent);border-radius:8px;padding:10px 12px;margin-top:10px}
+.fx:first-of-type{margin-top:0}
+.fx p{margin:0 0 4px;font-size:.85rem;color:var(--muted)}
+.fx code{display:block;overflow-x:auto;font:1.05rem "Cambria Math","STIX Two Math","Times New Roman",serif;padding:2px 0}
+.fx small{display:block;margin-top:4px;color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.legend li{display:flex;gap:12px;align-items:flex-start}
+.sw{flex:none;display:inline-block;width:36px;height:14px;margin-top:5px;border-radius:2px}
+.sw-ant{border-left:3px solid var(--accent);border-radius:0}
+.sw-los{height:0;border-top:2px solid var(--accent)}
+.sw-z1{background:var(--z1);border:1px solid var(--line)}
+.sw-z2{background:var(--z2);border:1px solid var(--line)}
+.sw-z3{background:var(--z3);border:1px solid var(--line)}
+.sw-dash{height:0;border-top:2px dashed var(--warn)}
+.sw-gr{height:0;border-top:4px solid var(--ground)}
+.sw-r{height:14px;width:0;border-left:2px solid var(--ink);margin-left:16px;margin-right:18px}
+
+a{color:var(--accent)}
+:root{--terrain:rgba(63,125,32,.22);--bad:#c62828}
+@media (prefers-color-scheme:dark){:root{--terrain:rgba(154,212,90,.18);--bad:#ff6b6b}}
+#map{height:420px;border-radius:8px;z-index:0}
+#cv{height:340px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+button{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sw-bad{height:0;border-top:4px solid var(--bad)}
+.leaflet-container{font:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>Траса на мапі</h1>
+<p class="lead">Клацніть на мапі дві точки: спершу передавач, потім приймач. Сайт завантажить рельєф між ними й покаже, чи перекриває він зону Френеля. Точки можна перетягувати. <a href="index.html">← До калькулятора зон</a> · <a href="obstacles.html">Перешкоди між антенами</a></p>
+<div class="grid">
+<div class="col">
+  <section class="panel" aria-label="Вхідні дані">
+    <label for="f">Частота</label>
+    <div class="row"><input id="f" type="number" value="2.4" min="0.001" step="any"><select id="u" aria-label="Одиниця частоти"><option value="1000">ГГц</option><option value="1">МГц</option></select></div>
+    <label for="h1">Висота передавальної антени над землею, м</label><input id="h1" type="number" value="30" min="0" step="any">
+    <label for="h2">Висота приймальної антени над землею, м</label><input id="h2" type="number" value="30" min="0" step="any">
+    <label class="chk"><input id="ref" type="checkbox" checked> Враховувати тропосферну рефракцію</label>
+    <label for="p1">Передавач: широта, довгота</label><input id="p1" type="text" placeholder="клацніть на мапі" inputmode="decimal">
+    <label for="p2">Приймач: широта, довгота</label><input id="p2" type="text" placeholder="клацніть на мапі" inputmode="decimal">
+    <div class="btns"><button id="clear" type="button">Почати заново</button></div>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+  <section class="panel" aria-label="Формули">
+    <h2>Формули</h2>
+    <div class="fx"><p>Довжина хвилі</p><code>λ = c / f, c = 3 · 10⁸ м/с</code><small id="s1"></small></div>
+    <div class="fx"><p>Підйом Землі в точці траси (кривизна)</p><code>Δh = r₀ · ρ₀ / (2 · k · R<sub>З</sub>)</code><small>R<sub>З</sub> = 6371 км; k = 4/3 з рефракцією, k = 1 без неї</small><small id="s2"></small></div>
+    <div class="fx"><p>Радіус першої зони</p><code>R₁ = √( λ · r₀ · ρ₀ / (r₀ + ρ₀) )</code><small id="s3"></small></div>
+    <div class="fx"><p>Висота рельєфу над прямою видимістю</p><code>u = H<sub>рел</sub> + Δh − h(r₀)</code><small id="s4"></small></div>
+    <div class="fx"><p>Параметр дифракції</p><code>ν = u · √( 2(r₀ + ρ₀) / (λ · r₀ · ρ₀) )</code><small id="s5"></small></div>
+    <div class="fx"><p>Поле за вершиною (інтеграл Френеля)</p><code>E/E₀ = (1 + j)/2 · ∫<sub>ν</sub><sup>∞</sup> e<sup>−jπt²/2</sup> dt, L = −20 · lg |E/E₀|</code><small id="s6"></small></div>
+    <div class="fx"><p>Дальність прямої видимості</p><code>r<sub>пр.в.</sub> [км] = 4,12 · ( √h₁ [м] + √h₂ [м] )</code><small>4,12 — з урахуванням рефракції, без неї 3,57</small><small id="s7"></small></div>
+  </section>
+</div>
+<div class="col">
+  <section class="panel" aria-label="Мапа">
+    <div id="map" role="application" aria-label="Мапа для вибору точок"></div>
+    <p class="note" id="status">Клацніть на мапі, щоб поставити передавач.</p>
+  </section>
+  <section class="panel" aria-label="Профіль траси">
+    <h2>Профіль траси</h2>
+    <canvas id="cv" role="img" aria-label="Профіль рельєфу із зоною Френеля"></canvas>
+    <div class="res">
+      <div><b id="rD">—</b><span>довжина траси, км</span></div>
+      <div><b id="rL">—</b><span>втрати на найвищій перешкоді, дБ</span></div>
+      <div><b id="rC">—</b><span>найменший просвіт, частка R₁ (мінус — рельєф вище прямої)</span></div>
+      <div><b id="rB">—</b><span>точок у 60% першої зони</span></div>
+    </div>
+    <p class="note" id="concl" style="color:var(--ink)"></p>
+  </section>
+  <section class="panel" aria-label="Пояснення до малюнка">
+    <h2>Пояснення до малюнка</h2>
+    <ul class="legend">
+      <li><i class="sw sw-gr"></i><span>Зелена лінія із заливкою — рельєф уздовж траси з урахуванням кривизни Землі.</span></li>
+      <li><i class="sw sw-ant"></i><span><b>Пер.</b> і <b>Пр.</b> — антени. Вертикальні лінії — їхня висота над землею.</span></li>
+      <li><i class="sw sw-los"></i><span>Суцільна лінія — пряма видимість між антенами.</span></li>
+      <li><i class="sw sw-z1"></i><span>Заливка — перша зона Френеля.</span></li>
+      <li><i class="sw sw-dash"></i><span>Пунктир — межа 60% першої зони.</span></li>
+      <li><i class="sw sw-bad"></i><span>Червоні ділянки рельєфу (і на мапі) — місця, де рельєф заходить у 60% першої зони. Трикутник позначає найвищу перешкоду, для якої рахуються втрати.</span></li>
+    </ul>
+    <p class="note">Горизонтальна вісь — відстань від передавача, км, вертикальна — висота над рівнем моря, м. Профіль будується за 100 точками. Висоти взято з цифрової моделі рельєфу Copernicus DEM GLO-90 (крок ≈ 90 м) через сервіс Open-Meteo, тож ліси й будівлі враховано лише частково. Втрати рахуються для однієї, найвищої відносно зони перешкоди (метод «гострого краю»), тому для трас із кількома хребтами реальні втрати будуть більшими.</p>
+    <p class="note">Дані: © учасники OpenStreetMap; висоти — Copernicus DEM GLO-90, © ESA / Copernicus (<a href="https://doi.org/10.5270/ESA-c5d3d65">DOI 10.5270/ESA-c5d3d65</a>), отримано через <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+  </section>
+</div>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const C = 3e8, RE = 6371000, NP = 100;
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 2) => v.toLocaleString("uk-UA", {maximumFractionDigits: d});
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let pts = [null, null], prof = null, R = null, reqId = 0;
+
+// відстань по поверхні Землі (формула гаверсинусів), м
+function dist(a, b) {
+  const r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * RE * Math.asin(Math.sqrt(h));
+}
+// інтеграли Френеля C(ν), S(ν) методом Сімпсона
+function fresnelCS(v) {
+  const n = 2 * Math.ceil(Math.max(200, v * v * 40) / 2), h = v / n;
+  let c = 0, s = 0;
+  for (let i = 0; i <= n; i++) {
+    const t = i * h, w = i === 0 || i === n ? 1 : i % 2 ? 4 : 2, ph = Math.PI * t * t / 2;
+    c += w * Math.cos(ph); s += w * Math.sin(ph);
+  }
+  return [c * h / 3, s * h / 3];
+}
+function knifeLoss(v) {
+  const [Cv, Sv] = fresnelCS(v), a = 0.5 - Cv, b = 0.5 - Sv;
+  return -20 * Math.log10(Math.max(Math.hypot((a + b) / 2, (a - b) / 2), 1e-6));
+}
+
+// ---- мапа ----
+const map = L.map("map").setView([49, 31.5], 6);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const markers = [null, null], labels = ["Пер.", "Пр."];
+let line = null, badLayer = L.layerGroup().addTo(map), peakMarker = null;
+
+function setPoint(i, ll) {
+  pts[i] = [ll[0], ll[1]];
+  if (!markers[i]) {
+    markers[i] = L.marker(ll, {draggable: true, title: labels[i]}).addTo(map).bindTooltip(labels[i], {permanent: true, direction: "top", offset: [-15, -12]});
+    markers[i].on("dragend", e => { const p = e.target.getLatLng(); setPoint(i, [p.lat, p.lng]); });
+  } else markers[i].setLatLng(ll);
+  $("p" + (i + 1)).value = pts[i][0].toFixed(5) + ", " + pts[i][1].toFixed(5);
+  refresh();
+}
+map.on("click", e => { const i = !pts[0] ? 0 : !pts[1] ? 1 : null; if (i !== null) setPoint(i, [e.latlng.lat, e.latlng.lng]); });
+
+function parseLL(s) {
+  const m = s.replace(/;/g, ",").split(",").map(x => parseFloat(x.trim()));
+  return m.length === 2 && Math.abs(m[0]) <= 90 && Math.abs(m[1]) <= 180 && m.every(isFinite) ? m : null;
+}
+[0, 1].forEach(i => $("p" + (i + 1)).addEventListener("change", e => {
+  const ll = parseLL(e.target.value);
+  if (ll) { setPoint(i, ll); $("err").textContent = ""; } else $("err").textContent = "Введіть координати як «50.25, 28.66».";
+}));
+$("clear").addEventListener("click", () => {
+  markers.forEach(m => m && map.removeLayer(m)); markers[0] = markers[1] = null; pts = [null, null]; prof = null; R = null;
+  if (line) map.removeLayer(line); line = null; badLayer.clearLayers(); if (peakMarker) map.removeLayer(peakMarker); peakMarker = null;
+  $("p1").value = $("p2").value = ""; $("status").textContent = "Клацніть на мапі, щоб поставити передавач.";
+  ["rD", "rL", "rC", "rB"].forEach(id => $(id).textContent = "—"); $("concl").textContent = "";
+  ["s1", "s2", "s3", "s4", "s5", "s6", "s7"].forEach(id => $(id).textContent = ""); draw();
+});
+
+// ---- завантаження рельєфу ----
+async function refresh() {
+  if (!pts[0] || !pts[1]) { $("status").textContent = "Тепер клацніть точку приймача."; return; }
+  if (line) line.setLatLngs(pts); else line = L.polyline(pts, {color: css("--accent"), weight: 3}).addTo(map);
+  const D = dist(pts[0], pts[1]);
+  if (D < 50) { $("err").textContent = "Точки занадто близько одна до одної."; return; }
+  const lat = [], lon = [];
+  for (let i = 0; i < NP; i++) { const t = i / (NP - 1); lat.push((pts[0][0] + (pts[1][0] - pts[0][0]) * t).toFixed(5)); lon.push((pts[0][1] + (pts[1][1] - pts[0][1]) * t).toFixed(5)); }
+  const id = ++reqId;
+  $("status").textContent = "Завантажую рельєф…"; $("err").textContent = "";
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat.join(",")}&longitude=${lon.join(",")}`);
+    const j = await r.json();
+    if (!r.ok || !Array.isArray(j.elevation)) throw new Error(j.reason || "HTTP " + r.status);
+    if (id !== reqId) return;
+    prof = {D, lat: lat.map(Number), lon: lon.map(Number), el: j.elevation.map(v => Number.isFinite(v) ? v : 0)};
+    $("status").textContent = "Рельєф завантажено. Точки можна перетягувати.";
+    compute();
+  } catch (e) {
+    if (id !== reqId) return;
+    $("status").textContent = "";
+    $("err").textContent = "Не вдалося завантажити рельєф (" + e.message + "). Перевірте інтернет і спробуйте ще раз, перетягнувши точку.";
+  }
+}
+
+// ---- розрахунок ----
+function compute() {
+  if (!prof) return;
+  const f = parseFloat($("f").value) * parseFloat($("u").value) * 1e6, h1 = parseFloat($("h1").value), h2 = parseFloat($("h2").value);
+  if (!(f > 0) || !(h1 >= 0) || !(h2 >= 0)) { $("err").textContent = "Вкажіть додатну частоту й невід’ємні висоти антен."; return; }
+  $("err").textContent = "";
+  const {D, el} = prof, lam = C / f, k = $("ref").checked ? 4 / 3 : 1;
+  const A = el[0] + h1, B = el[NP - 1] + h2;
+  const pt = el.map((e, i) => {
+    const x = D * i / (NP - 1), p0 = D - x, bulge = x * p0 / (2 * k * RE);
+    const los = A + (B - A) * x / D, r1 = Math.sqrt(lam * x * p0 / D), z = e + bulge, u = z - los;
+    const nu = r1 > 0 ? u * Math.sqrt(2 * D / (lam * x * p0)) : -Infinity;
+    return {x, bulge, los, r1, z, u, nu, bad: i > 0 && i < NP - 1 && u > -0.6 * r1};
+  });
+  let im = 1; for (let i = 1; i < NP - 1; i++) if (pt[i].nu > pt[im].nu) im = i;
+  const m = pt[im], loss = m.nu > -0.78 ? knifeLoss(m.nu) : 0, nb = pt.filter(p => p.bad).length;
+  const rmin = m.u / m.r1, kk = $("ref").checked ? 4.12 : 3.57, rpv = kk * (Math.sqrt(h1) + Math.sqrt(h2));
+  R = {pt, im, lam, A, B, D, h1, h2};
+  $("rD").textContent = fmt(D / 1000); $("rL").textContent = fmt(Math.max(loss, 0));
+  $("rC").textContent = fmt(-rmin); $("rB").textContent = `${nb} зі ${NP - 2}`;
+  $("s1").textContent = `f = ${$("f").value} ${$("u").selectedOptions[0].text} → λ = ${fmt(lam, 4)} м`;
+  $("s2").textContent = `найвища точка: r₀ = ${fmt(m.x / 1000)} км, ρ₀ = ${fmt((D - m.x) / 1000)} км → Δh = ${fmt(m.bulge)} м`;
+  $("s3").textContent = `R₁ = √(${fmt(lam, 4)} · ${fmt(m.x, 0)} · ${fmt(D - m.x, 0)} / ${fmt(D, 0)}) = ${fmt(m.r1)} м`;
+  $("s4").textContent = `u = ${fmt(el[im])} + ${fmt(m.bulge)} − ${fmt(m.los)} = ${fmt(m.u)} м`;
+  $("s5").textContent = `ν = ${fmt(m.u)} · √(2 · ${fmt(D, 0)} / (${fmt(lam, 4)} · ${fmt(m.x, 0)} · ${fmt(D - m.x, 0)})) = ${fmt(m.nu, 3)}`;
+  $("s6").textContent = m.nu > -0.78 ? `L = ${fmt(loss)} дБ` : "ν < −0,78: перешкода не впливає, L ≈ 0 дБ";
+  $("s7").textContent = `${fmt(kk)} · (√${fmt(h1)} + √${fmt(h2)}) = ${fmt(rpv)} км; траса ${fmt(D / 1000)} км`;
+  $("concl").style.color = nb ? "var(--warn)" : "";
+  $("concl").textContent = m.u > 0
+    ? `Рельєф перекриває пряму видимість (на ${fmt(m.u)} м вище за пряму на ${fmt(m.x / 1000)} км від передавача). Очікувані втрати на дифракції ≈ ${fmt(loss)} дБ. Підніміть антени або змініть точки.`
+    : nb ? `Пряма видимість є, але рельєф заходить у 60% першої зони в ${nb} точках. Втрати ≈ ${fmt(Math.max(loss, 0))} дБ; траса не вважається вільною.`
+    : `Траса вільна: рельєф не заходить у 60% першої зони. Найменший просвіт — ${fmt(-rmin)} R₁ на ${fmt(m.x / 1000)} км від передавача.`;
+  // мапа: червоні ділянки та найвища перешкода
+  badLayer.clearLayers();
+  pt.forEach((p, i) => { if (p.bad) L.circleMarker([prof.lat[i], prof.lon[i]], {radius: 4, color: css("--bad"), fillOpacity: 1, weight: 1}).addTo(badLayer); });
+  if (peakMarker) map.removeLayer(peakMarker);
+  peakMarker = L.circleMarker([prof.lat[im], prof.lon[im]], {radius: 7, color: css("--warn"), weight: 3, fill: false}).addTo(map).bindTooltip("Найвища перешкода");
+  if (!map.getBounds().contains(line.getBounds())) map.fitBounds(line.getBounds(), {padding: [30, 30]});
+  draw();
+}
+
+// ---- профіль ----
+function draw() {
+  const cv = $("cv"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.font = "12px system-ui, sans-serif";
+  if (!R) { g.fillStyle = css("--muted"); g.textAlign = "center"; g.fillText("Поставте дві точки на мапі, і тут з’явиться профіль траси", W / 2, H / 2); return; }
+  const {pt, im, D, A, B} = R;
+  let ymin = Infinity, ymax = -Infinity;
+  pt.forEach(p => { ymin = Math.min(ymin, p.z, p.los - p.r1); ymax = Math.max(ymax, p.z, p.los + p.r1); });
+  const sp = Math.max(ymax - ymin, 10); ymin -= sp * 0.08; ymax += sp * 0.08;
+  const pad = {l: 50, r: 14, t: 12, b: 28}, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + x / D * pw, Y = y => H - pad.b - (y - ymin) / (ymax - ymin) * ph;
+  g.fillStyle = css("--muted"); g.strokeStyle = css("--line"); g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = ymin + (ymax - ymin) * i / 4;
+    g.beginPath(); g.moveTo(pad.l, Y(y)); g.lineTo(W - pad.r, Y(y)); g.stroke();
+    g.textAlign = "right"; g.fillText(Math.round(y), pad.l - 6, Y(y) + 4);
+    g.textAlign = "center"; g.fillText(fmt(D / 1000 * i / 4), X(D * i / 4), H - 8);
+  }
+  // перша зона
+  g.fillStyle = css("--z1"); g.beginPath();
+  pt.forEach((p, i) => g[i ? "lineTo" : "moveTo"](X(p.x), Y(p.los + p.r1)));
+  for (let i = NP - 1; i >= 0; i--) g.lineTo(X(pt[i].x), Y(pt[i].los - pt[i].r1));
+  g.closePath(); g.fill();
+  g.strokeStyle = css("--warn"); g.setLineDash([5, 4]); g.lineWidth = 1;
+  [1, -1].forEach(s => { g.beginPath(); pt.forEach((p, i) => g[i ? "lineTo" : "moveTo"](X(p.x), Y(p.los + s * 0.6 * p.r1))); g.stroke(); });
+  g.setLineDash([]);
+  // рельєф
+  g.fillStyle = css("--terrain"); g.beginPath(); g.moveTo(X(0), H - pad.b);
+  pt.forEach(p => g.lineTo(X(p.x), Y(p.z))); g.lineTo(X(D), H - pad.b); g.closePath(); g.fill();
+  g.lineWidth = 3; g.lineJoin = "round";
+  for (let i = 1; i < NP; i++) {
+    g.strokeStyle = pt[i].bad || pt[i - 1].bad ? css("--bad") : css("--ground");
+    g.beginPath(); g.moveTo(X(pt[i - 1].x), Y(pt[i - 1].z)); g.lineTo(X(pt[i].x), Y(pt[i].z)); g.stroke();
+  }
+  // пряма видимість і антени
+  g.strokeStyle = css("--accent"); g.lineWidth = 2; g.beginPath();
+  g.moveTo(X(0), Y(A)); g.lineTo(X(D), Y(B));
+  g.moveTo(X(0), Y(pt[0].z)); g.lineTo(X(0), Y(A)); g.moveTo(X(D), Y(pt[NP - 1].z)); g.lineTo(X(D), Y(B)); g.stroke();
+  g.fillStyle = css("--ink"); g.textAlign = "left"; g.fillText("Пер.", X(0) + 6, Y(A) - 6);
+  g.textAlign = "right"; g.fillText("Пр.", X(D) - 6, Y(B) - 6);
+  // найвища перешкода
+  const m = pt[im], mx = X(m.x), my = Y(m.z);
+  g.fillStyle = css("--warn"); g.beginPath(); g.moveTo(mx, my - 2); g.lineTo(mx - 7, my - 14); g.lineTo(mx + 7, my - 14); g.closePath(); g.fill();
+}
+
+$("f").addEventListener("input", compute); $("u").addEventListener("input", compute);
+["h1", "h2", "ref"].forEach(id => $(id).addEventListener("input", compute));
+window.addEventListener("resize", draw);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+draw();
+</script>
+</body>
+</html>
