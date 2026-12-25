@@ -70,7 +70,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 <body>
 <main>
 <h1>Траса на мапі</h1>
-<p class="lead">Клацніть на мапі дві точки: спершу передавач, потім приймач. Сайт завантажить рельєф між ними й покаже, чи перекриває він зону Френеля. Точки можна перетягувати. <a href="index.html">← До калькулятора зон</a> · <a href="obstacles.html">Перешкоди між антенами</a></p>
+<p class="lead">Клацніть на мапі дві точки: спершу передавач, потім приймач. Сайт завантажить рельєф між ними й покаже, чи перекриває він зону Френеля. Точки можна перетягувати. <a href="index.html">← До калькулятора зон</a> · <a href="obstacles.html">Перешкоди між антенами</a> · <a href="reflection.html">Відбиття від Землі</a></p>
 <div class="grid">
 <div class="col">
   <section class="panel" aria-label="Вхідні дані">
@@ -107,7 +107,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
       <div><b id="rD">—</b><span>довжина траси, км</span></div>
       <div><b id="rL">—</b><span>втрати на найвищій перешкоді, дБ</span></div>
       <div><b id="rC">—</b><span>найменший просвіт, частка R₁ (мінус — рельєф вище прямої)</span></div>
-      <div><b id="rB">—</b><span>точок у 60% першої зони</span></div>
+      <div><b id="rB">—</b><span>точок рельєфу в суттєвій області (першій зоні)</span></div>
     </div>
     <p class="note" id="concl" style="color:var(--ink)"></p>
   </section>
@@ -117,9 +117,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
       <li><i class="sw sw-gr"></i><span>Зелена лінія із заливкою — рельєф уздовж траси з урахуванням кривизни Землі.</span></li>
       <li><i class="sw sw-ant"></i><span><b>Пер.</b> і <b>Пр.</b> — антени. Вертикальні лінії — їхня висота над землею.</span></li>
       <li><i class="sw sw-los"></i><span>Суцільна лінія — пряма видимість між антенами.</span></li>
-      <li><i class="sw sw-z1"></i><span>Заливка — перша зона Френеля.</span></li>
-      <li><i class="sw sw-dash"></i><span>Пунктир — межа 60% першої зони.</span></li>
-      <li><i class="sw sw-bad"></i><span>Червоні ділянки рельєфу (і на мапі) — місця, де рельєф заходить у 60% першої зони. Трикутник позначає найвищу перешкоду, для якої рахуються втрати.</span></li>
+      <li><i class="sw sw-z1"></i><span>Заливка — перша зона Френеля, область, суттєва для поширення радіохвиль.</span></li>
+      <li><i class="sw sw-bad"></i><span>Червоні ділянки рельєфу (і на мапі) — місця, де рельєф заходить у суттєву область. Трикутник позначає найвищу перешкоду, для якої рахуються втрати.</span></li>
     </ul>
     <p class="note">Горизонтальна вісь — відстань від передавача, км, вертикальна — висота над рівнем моря, м. Профіль будується за 100 точками. Висоти взято з цифрової моделі рельєфу Copernicus DEM GLO-90 (крок ≈ 90 м) через сервіс Open-Meteo, тож ліси й будівлі враховано лише частково. Втрати рахуються для однієї, найвищої відносно зони перешкоди (метод «гострого краю»), тому для трас із кількома хребтами реальні втрати будуть більшими.</p>
     <p class="note">Дані: © учасники OpenStreetMap; висоти — Copernicus DEM GLO-90, © ESA / Copernicus (<a href="https://doi.org/10.5270/ESA-c5d3d65">DOI 10.5270/ESA-c5d3d65</a>), отримано через <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
@@ -227,14 +226,14 @@ function compute() {
     const x = D * i / (NP - 1), p0 = D - x, bulge = x * p0 / (2 * k * RE);
     const los = A + (B - A) * x / D, r1 = Math.sqrt(lam * x * p0 / D), z = e + bulge, u = z - los;
     const nu = r1 > 0 ? u * Math.sqrt(2 * D / (lam * x * p0)) : -Infinity;
-    return {x, bulge, los, r1, z, u, nu, bad: i > 0 && i < NP - 1 && u > -0.6 * r1};
+    return {x, bulge, los, r1, z, u, nu, bad: i > 0 && i < NP - 1 && u > -r1};
   });
   let im = 1; for (let i = 1; i < NP - 1; i++) if (pt[i].nu > pt[im].nu) im = i;
   const m = pt[im], loss = m.nu > -0.78 ? knifeLoss(m.nu) : 0, nb = pt.filter(p => p.bad).length;
   const rmin = m.u / m.r1, kk = $("ref").checked ? 4.12 : 3.57, rpv = kk * (Math.sqrt(h1) + Math.sqrt(h2));
   R = {pt, im, lam, A, B, D, h1, h2};
   $("rD").textContent = fmt(D / 1000); $("rL").textContent = fmt(Math.max(loss, 0));
-  $("rC").textContent = fmt(-rmin); $("rB").textContent = `${nb} зі ${NP - 2}`;
+  $("rC").textContent = fmt(-rmin); $("rB").textContent = `${nb} із ${NP - 2}`;
   $("s1").textContent = `f = ${$("f").value} ${$("u").selectedOptions[0].text} → λ = ${fmt(lam, 4)} м`;
   $("s2").textContent = `найвища точка: r₀ = ${fmt(m.x / 1000)} км, ρ₀ = ${fmt((D - m.x) / 1000)} км → Δh = ${fmt(m.bulge)} м`;
   $("s3").textContent = `R₁ = √(${fmt(lam, 4)} · ${fmt(m.x, 0)} · ${fmt(D - m.x, 0)} / ${fmt(D, 0)}) = ${fmt(m.r1)} м`;
@@ -245,8 +244,8 @@ function compute() {
   $("concl").style.color = nb ? "var(--warn)" : "";
   $("concl").textContent = m.u > 0
     ? `Рельєф перекриває пряму видимість (на ${fmt(m.u)} м вище за пряму на ${fmt(m.x / 1000)} км від передавача). Очікувані втрати на дифракції ≈ ${fmt(loss)} дБ. Підніміть антени або змініть точки.`
-    : nb ? `Пряма видимість є, але рельєф заходить у 60% першої зони в ${nb} точках. Втрати ≈ ${fmt(Math.max(loss, 0))} дБ; траса не вважається вільною.`
-    : `Траса вільна: рельєф не заходить у 60% першої зони. Найменший просвіт — ${fmt(-rmin)} R₁ на ${fmt(m.x / 1000)} км від передавача.`;
+    : nb ? `Пряма видимість є, але рельєф заходить у суттєву область, тобто в першу зону Френеля (точок: ${nb}). Втрати ≈ ${fmt(Math.max(loss, 0))} дБ; траса не вважається вільною.`
+    : `Траса вільна: рельєф не заходить у суттєву область (першу зону Френеля). Найменший просвіт — ${fmt(-rmin)} R₁ на ${fmt(m.x / 1000)} км від передавача.`;
   // мапа: червоні ділянки та найвища перешкода
   badLayer.clearLayers();
   pt.forEach((p, i) => { if (p.bad) L.circleMarker([prof.lat[i], prof.lon[i]], {radius: 4, color: css("--bad"), fillOpacity: 1, weight: 1}).addTo(badLayer); });
@@ -280,9 +279,6 @@ function draw() {
   pt.forEach((p, i) => g[i ? "lineTo" : "moveTo"](X(p.x), Y(p.los + p.r1)));
   for (let i = NP - 1; i >= 0; i--) g.lineTo(X(pt[i].x), Y(pt[i].los - pt[i].r1));
   g.closePath(); g.fill();
-  g.strokeStyle = css("--warn"); g.setLineDash([5, 4]); g.lineWidth = 1;
-  [1, -1].forEach(s => { g.beginPath(); pt.forEach((p, i) => g[i ? "lineTo" : "moveTo"](X(p.x), Y(p.los + s * 0.6 * p.r1))); g.stroke(); });
-  g.setLineDash([]);
   // рельєф
   g.fillStyle = css("--terrain"); g.beginPath(); g.moveTo(X(0), H - pad.b);
   pt.forEach(p => g.lineTo(X(p.x), Y(p.z))); g.lineTo(X(D), H - pad.b); g.closePath(); g.fill();

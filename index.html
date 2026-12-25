@@ -58,7 +58,7 @@ h2{font-size:1.05rem;margin:0 0 12px}
 <main>
 <h1>Калькулятор зон Френеля</h1>
 <p class="lead">Розрахунок радіуса зон Френеля на радіотрасі між передавальною та приймальною антенами.</p>
-<p class="lead"><a href="obstacles.html">Перешкоди між антенами →</a> · <a href="map.html">Траса на мапі →</a></p>
+<p class="lead"><a href="obstacles.html">Перешкоди між антенами →</a> · <a href="map.html">Траса на мапі →</a> · <a href="reflection.html">Відбиття від Землі →</a></p>
 <div class="grid">
   <div class="col">
   <section class="panel" aria-label="Вхідні дані">
@@ -83,7 +83,6 @@ h2{font-size:1.05rem;margin:0 0 12px}
     <div class="fx"><p>Довжина хвилі</p><code>λ = c / f</code><small id="s1"></small></div>
     <div class="fx"><p>Радіус n-ї зони в довільній точці траси</p><code>R<sub>n</sub> = √( n · λ · r₀ · ρ₀ / (r₀ + ρ₀) )</code><small>r₀ і ρ₀ — відстані від точки траси до передавача та приймача</small></div>
     <div class="fx"><p>Радіус у середині траси (там зона найширша)</p><code>R<sub>n</sub> = ½ · √( n · λ · (r₀ + ρ₀) )</code><small id="s3"></small></div>
-    <div class="fx"><p>Мінімум вільного простору</p><code>R₆₀ = 0,6 · R₁</code><small id="s4"></small></div>
     <div class="fx"><p>Лінія прямої видимості</p><code>h(x) = h₁ + (h₂ − h₁) · x / (r₀ + ρ₀)</code><small>x — відстань від передавача, h₁ і h₂ — висоти антен</small></div>
     <div class="fx"><p>Дальність прямої видимості</p><code>r<sub>пр.в.</sub> [км] = 4,12 · ( √h₁ [м] + √h₂ [м] )</code><small>4,12 — з урахуванням тропосферної рефракції, без неї 3,57</small><small id="s5"></small></div>
   </section>
@@ -93,8 +92,7 @@ h2{font-size:1.05rem;margin:0 0 12px}
     <canvas id="cv" role="img" aria-label="Профіль траси із зонами Френеля"></canvas>
     <div class="res">
       <div><b id="rl">—</b><span>довжина хвилі λ, м</span></div>
-      <div><b id="r1">—</b><span>радіус 1-ї зони в середині траси, м</span></div>
-      <div><b id="r60">—</b><span>60% першої зони, м (мінімум вільного простору)</span></div>
+      <div><b id="r1">—</b><span>радіус 1-ї зони (суттєвої області) в середині траси, м</span></div>
       <div><b id="rpv">—</b><span>дальність прямої видимості, км</span></div>
     </div>
     <p class="note" id="losnote"></p>
@@ -108,10 +106,9 @@ h2{font-size:1.05rem;margin:0 0 12px}
     <ul class="legend">
       <li><i class="sw sw-ant"></i><span><b>Пер.</b> і <b>Пр.</b> — передавальна та приймальна антени. Вертикальні лінії — їхня висота над землею (h₁ і h₂).</span></li>
       <li><i class="sw sw-los"></i><span>Суцільна лінія — пряма видимість між антенами.</span></li>
-      <li><i class="sw sw-z1"></i><span>Темна заливка — перша зона Френеля. Саме в ній проходить основна частина енергії хвилі.</span></li>
+      <li><i class="sw sw-z1"></i><span>Темна заливка — перша зона Френеля. Це область, суттєва для поширення радіохвиль: у ній переноситься основна частина енергії.</span></li>
       <li><i class="sw sw-z2"></i><span>Середня заливка — друга зона Френеля.</span></li>
       <li><i class="sw sw-z3"></i><span>Світла заливка — третя та наступні зони.</span></li>
-      <li><i class="sw sw-dash"></i><span>Пунктир — межа 60% першої зони. У ній не повинно бути перешкод.</span></li>
       <li><i class="sw sw-gr"></i><span>Товста зелена лінія — земля (висота 0 м).</span></li>
       <li><i class="sw sw-r"></i><span><b>R₁</b> — радіус першої зони в середині траси, де зона найширша.</span></li>
     </ul>
@@ -156,7 +153,6 @@ function update() {
   const unit = $("u").options[$("u").selectedIndex].text;
   $("s1").textContent = `c = 3 · 10⁸ м/с, f = ${$("f").value} ${unit} → λ = ${fmt3(s.lambda)} м`;
   $("s3").textContent = `n = 1, r₀ + ρ₀ = ${fmt(s.D)} м: R₁ = ½ · √(1 · ${fmt3(s.lambda)} · ${fmt(s.D)}) = ${fmt(r1)} м`;
-  $("s4").textContent = `0,6 · ${fmt(r1)} = ${fmt(0.6 * r1)} м`;
   const k = $("ref").checked ? 4.12 : 3.57;
   const rpv = k * (Math.sqrt(s.h1) + Math.sqrt(s.h2));
   $("rpv").textContent = fmt(rpv);
@@ -167,7 +163,6 @@ function update() {
     ? `Відстань ${fmt(dk)} км не перевищує дальність прямої видимості ${fmt(rpv)} км.`
     : `Відстань ${fmt(dk)} км перевищує дальність прямої видимості ${fmt(rpv)} км: трасу закриває кривизна Землі.`;
   $("r1").textContent = fmt(r1);
-  $("r60").textContent = fmt(0.6 * r1);
   $("tb").innerHTML = Array.from({length: s.n}, (_, i) =>
     `<tr><td>${i + 1}</td><td>${fmt(fresnelRadius(i + 1, s.lambda, mid, mid))}</td></tr>`).join("");
   draw();
@@ -217,14 +212,6 @@ function draw() {
     for (let i = N; i >= 0; i--) { const x = D * i / N; g.lineTo(X(x), Y(los(x) - R(k, x))); }
     g.closePath(); g.fill();
   }
-  // 60% першої зони
-  g.strokeStyle = col("--warn"); g.setLineDash([5, 4]);
-  [1, -1].forEach(sg => {
-    g.beginPath();
-    for (let i = 0; i <= N; i++) { const x = D * i / N; g[i ? "lineTo" : "moveTo"](X(x), Y(los(x) + sg * 0.6 * R(1, x))); }
-    g.stroke();
-  });
-  g.setLineDash([]);
   // пряма видимості й антени
   g.strokeStyle = col("--accent"); g.lineWidth = 2;
   g.beginPath(); g.moveTo(X(0), Y(h1)); g.lineTo(X(D), Y(h2)); g.stroke();

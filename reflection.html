@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Відбиття від Землі</title>
+<style>
+:root{--bg:#eef2f4;--panel:#fff;--ink:#14232b;--muted:#5b6b73;--line:#cfd8dc;--accent:#0b6e8a;--z1:rgba(11,110,138,.30);--z2:rgba(11,110,138,.17);--z3:rgba(11,110,138,.10);--warn:#b4532a;--ground:#3f7d20;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--panel:#16252d;--ink:#e3edf1;--muted:#97aab3;--line:#2a3d47;--accent:#4cc3e0;--z1:rgba(76,195,224,.32);--z2:rgba(76,195,224,.18);--z3:rgba(76,195,224,.10);--warn:#f0a070;--ground:#9ad45a;color-scheme:dark}}
+*{box-sizing:border-box}
+a{color:var(--accent)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 22px;max-width:62ch}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-size:.9rem;color:var(--muted);margin-top:12px}
+label:first-child{margin-top:0}
+.row{display:flex;gap:8px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select{width:auto}
+canvas{width:100%;height:320px;display:block}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.res div{border-top:2px solid var(--accent);padding-top:6px}
+.res b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.res span{font-size:.85rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:.92rem}
+th{color:var(--muted);font-weight:600}
+.note{color:var(--muted);font-size:.88rem;margin-top:14px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.chk input{width:auto;margin:0}
+.err{color:var(--warn);min-height:1.4em;margin-top:10px;font-size:.9rem}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+h2{font-size:1.05rem;margin:0 0 12px}
+.fx{border:1px solid var(--accent);border-radius:8px;padding:10px 12px;margin-top:10px}
+.fx:first-of-type{margin-top:0}
+.fx p{margin:0 0 4px;font-size:.85rem;color:var(--muted)}
+.fx code{display:block;overflow-x:auto;font:1.05rem "Cambria Math","STIX Two Math","Times New Roman",serif;padding:2px 0}
+.fx small{display:block;margin-top:4px;color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.legend li{display:flex;gap:12px;align-items:flex-start}
+.sw{flex:none;display:inline-block;width:36px;height:14px;margin-top:5px;border-radius:2px}
+.sw-ant{border-left:3px solid var(--accent);border-radius:0}
+.sw-los{height:0;border-top:2px solid var(--accent)}
+.sw-z1{background:var(--z1);border:1px solid var(--line)}
+.sw-z2{background:var(--z2);border:1px solid var(--line)}
+.sw-z3{background:var(--z3);border:1px solid var(--line)}
+.sw-dash{height:0;border-top:2px dashed var(--warn)}
+.sw-gr{height:0;border-top:4px solid var(--ground)}
+.sw-r{height:14px;width:0;border-left:2px solid var(--ink);margin-left:16px;margin-right:18px}
+
+:root{--rz:rgba(180,83,42,.16);--lobe:rgba(122,82,168,.16);--lobeline:#7a52a8}
+@media (prefers-color-scheme:dark){:root{--rz:rgba(240,160,112,.16);--lobe:rgba(190,150,240,.18);--lobeline:#be96f0}}
+.lead{margin-bottom:12px}
+.lead+.grid{margin-top:22px}
+#cv{height:380px;touch-action:none;cursor:crosshair}
+#cv2{height:280px}
+#cv3{height:240px}
+.sub{margin-top:24px}
+.wide{width:100%}
+.row input[type=range]{padding:0;border:0;background:none;accent-color:var(--accent)}
+.row .num{width:92px;flex:none}
+.two>div{flex:1}
+.two{margin-top:12px}
+.two sub{line-height:0}
+.two label{margin-top:0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{font:inherit;font-size:.88rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.gh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
+.gh h2{margin:0}
+.scroll{overflow-x:auto}
+.sw-rf{height:0;border-top:2px solid var(--warn)}
+.sw-ft{height:0;border-top:6px solid var(--warn)}
+.sw-lb{background:var(--lobe);border:1px solid var(--lobeline)}
+</style>
+</head>
+<body>
+<main>
+<h1>Відбиття від Землі</h1>
+<p class="lead">Нахиляйте антени й дивіться, як пряма та відбита хвилі складаються на приймачі. Земля тут пласка й гладка, кут відбиття дорівнює куту падіння. Нахил можна змінити просто на малюнку: потягніть мишею біля потрібної антени.</p>
+<p class="lead"><a href="index.html">← До калькулятора зон</a> · <a href="obstacles.html">Перешкоди між антенами</a> · <a href="map.html">Траса на мапі</a></p>
+<div class="grid">
+<div class="col">
+  <section class="panel" aria-label="Вхідні дані">
+    <h2>Траса</h2>
+    <label for="D" style="margin-top:0">Відстань між антенами r, км</label><input id="D" type="number" value="0.3" min="0.001" step="any">
+    <label for="f">Частота</label>
+    <div class="row"><input id="f" type="number" value="100" min="0.001" step="any"><select id="u" aria-label="Одиниця частоти"><option value="1">МГц</option><option value="1000">ГГц</option></select></div>
+    <label for="P">Потужність передавача, Вт</label><input id="P" type="number" value="1" min="0" step="any">
+    <label for="pol">Поляризація</label>
+    <select id="pol" class="wide"><option value="h">горизонтальна</option><option value="v">вертикальна</option></select>
+
+    <h2 class="sub">Передавальна антена</h2>
+    <label for="h1" style="margin-top:0">Висота h₁, м</label><input id="h1" type="number" value="20" min="0.01" step="any">
+    <label for="a1">Кут нахилу α₁, ° (плюс — вгору, мінус — до землі)</label>
+    <div class="row"><input id="a1r" type="range" min="-90" max="90" step="0.5" value="0" aria-label="Кут нахилу передавальної антени, повзунок"><input id="a1" class="num" type="number" min="-90" max="90" step="0.1" value="0"></div>
+    <div class="btns"><button type="button" data-aim="rx">На приймач</button><button type="button" data-aim="gr">На точку відбиття</button></div>
+    <label for="w1">Ширина променя θ₁, ° (за рівнем −3 дБ)</label><input id="w1" type="number" value="30" min="1" max="360" step="any">
+
+    <h2 class="sub">Приймальна антена</h2>
+    <label for="h2" style="margin-top:0">Висота h₂, м</label><input id="h2" type="number" value="10" min="0.01" step="any">
+    <label for="a2">Кут нахилу α₂, °</label>
+    <div class="row"><input id="a2r" type="range" min="-90" max="90" step="0.5" value="0" aria-label="Кут нахилу приймальної антени, повзунок"><input id="a2" class="num" type="number" min="-90" max="90" step="0.1" value="0"></div>
+    <div class="btns"><button type="button" data-aim="tx">На передавач</button><button type="button" data-aim="gr2">На точку відбиття</button></div>
+    <label for="w2">Ширина променя θ₂, °</label><input id="w2" type="number" value="60" min="1" max="360" step="any">
+
+    <h2 class="sub">Земля</h2>
+    <label for="gt" style="margin-top:0">Тип поверхні</label>
+    <select id="gt" class="wide"><option value="25,0.05">вологий ґрунт</option><option value="4,0.001">сухий ґрунт</option><option value="80,0.02">прісна вода</option><option value="75,4">морська вода</option><option value="1,10000000">ідеальний провідник (метал)</option><option value="">свої значення</option></select>
+    <div class="row two"><div><label for="eps">ε<sub>r</sub></label><input id="eps" type="number" value="25" min="1" step="any"></div><div><label for="sig" style="margin-top:0">σ, См/м</label><input id="sig" type="number" value="0.05" min="0" step="any"></div></div>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+  <section class="panel" aria-label="Формули">
+    <h2>Формули</h2>
+    <div class="fx"><p>Кут ковзання і кут падіння</p><code>Δ = arctg( (h₁ + h₂) / r ), φ = 90° − Δ</code><small id="s1"></small></div>
+    <div class="fx"><p>Точка відбиття</p><code>x₀ = r · h₁ / (h₁ + h₂)</code><small id="s2"></small></div>
+    <div class="fx"><p>Довжини шляхів</p><code>r₁ = √( r² + (h₁ − h₂)² )<br>r₂ = √( r² + (h₁ + h₂)² )</code><small id="s3"></small></div>
+    <div class="fx"><p>Різниця ходу</p><code>Δr = r₂ − r₁ = 4h₁h₂ / (r₁ + r₂)</code><small id="s4"></small></div>
+    <div class="fx"><p>Комплексна проникність землі</p><code>ε̇ = ε<sub>r</sub> − j · 60 · λ · σ</code><small id="s5"></small></div>
+    <div class="fx"><p id="s6t">Коефіцієнт відбиття</p><code id="s6f"></code><small id="s6"></small></div>
+    <div class="fx"><p>Діаграма спрямованості (за полем)</p><code>F(δ) = 2<sup>−2(δ/θ)²</sup></code><small>δ — кут між віссю антени та променем</small><small id="s7"></small></div>
+    <div class="fx"><p>Амплітуди хвиль на приймачі</p><code>A₁ = F₁ · F₂, A₂ = F₁′ · F₂′ · |R| · r₁ / r₂</code><small id="s8"></small></div>
+    <div class="fx"><p>Зсув фаз між хвилями</p><code>ψ = φ<sub>R</sub> − 360° · Δr / λ</code><small id="s9"></small></div>
+    <div class="fx"><p>Сумарне поле</p><code>E/E₀ = √( A₁² + A₂² + 2A₁A₂ · cos ψ )</code><small id="s10"></small></div>
+    <div class="fx"><p>Потужність на вході приймача</p><code>P₂ = P₁G₁G₂ · ( λ / 4πr₁ )² · (E/E₀)²</code><small id="s11"></small></div>
+  </section>
+</div>
+<div class="col">
+  <section class="panel" aria-label="Результат">
+    <canvas id="cv" role="img" aria-label="Пряма та відбита хвилі між антенами"></canvas>
+    <div class="res">
+      <div><b id="rE">—</b><span id="rEs">вплив відбитої хвилі</span></div>
+      <div><b id="rP">—</b><span id="rPs">потужність на приймачі, дБм</span></div>
+      <div><b id="rF">—</b><span id="rFs">зсув фаз між хвилями</span></div>
+      <div><b id="rR">—</b><span id="rRs">потужності відбивається від землі</span></div>
+    </div>
+    <p class="note" id="concl" style="color:var(--ink)"></p>
+    <p class="note" id="zone"></p>
+    <p class="note" id="warn" style="color:var(--warn)"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Хвиля</th><th>Шлях, м</th><th>Кут виходу</th><th>Послаблення антенами, дБ</th><th>Амплітуда</th><th>Фаза</th><th>Потужність, дБм</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </section>
+  <section class="panel" aria-label="Додавання хвиль">
+    <h2>Додавання хвиль на приймачі</h2>
+    <canvas id="cv3" role="img" aria-label="Векторна діаграма прямої та відбитої хвиль"></canvas>
+    <p class="note">Довжина стрілки — амплітуда хвилі, напрям — її фаза. Відбиту хвилю відкладено від кінця прямої, і стрілка від початку до кінця показує сумарне поле. Коло — рівень прямої хвилі без відбиття: якщо сума виходить за нього, відбиття посилює сигнал.</p>
+  </section>
+  <section class="panel" aria-label="Графік залежності">
+    <div class="gh"><h2>Рівень сигналу залежно від</h2><select id="sw" aria-label="Змінна для графіка"><option value="a1">нахилу передавальної антени</option><option value="h2">висоти приймальної антени</option><option value="D">відстані</option></select></div>
+    <canvas id="cv2" role="img" aria-label="Графік рівня сигналу"></canvas>
+    <p class="note">Суцільна лінія — із відбиттям, пунктир — лише пряма хвиля, крапка — поточне положення. 0 дБ — вільний простір, коли антени наведено одна на одну.</p>
+  </section>
+  <section class="panel" aria-label="Пояснення до малюнка">
+    <h2>Пояснення до малюнка</h2>
+    <ul class="legend">
+      <li><i class="sw sw-los"></i><span>Пряма хвиля. Заливка навколо неї — перша зона Френеля, тобто область, суттєва для поширення.</span></li>
+      <li><i class="sw sw-rf"></i><span>Відбита хвиля та її перша зона Френеля. Штрихова вертикаль у точці відбиття — нормаль до землі, кути φ по обидва боки від неї однакові.</span></li>
+      <li><i class="sw sw-ft"></i><span>Ділянка землі, суттєва для відбиття: перетин першої зони відбитої хвилі з поверхнею.</span></li>
+      <li><i class="sw sw-lb"></i><span>Пелюстки антен. Пунктир — вісь променя передавальної антени; якщо вона влучає в землю, то відбивається під тим самим кутом.</span></li>
+      <li><i class="sw sw-gr"></i><span>Земля.</span></li>
+    </ul>
+    <p class="note">Масштаби осей різні, тому кути на малюнку здаються більшими, ніж насправді. Правильні значення наведено в підписах і формулах.</p>
+    <p class="note">Що спрощено: Земля пласка й гладка (її вважають пласкою, доки r &lt; 0,2 · r<sub>пр.в.</sub>); поверхневої хвилі немає, тому антени мають бути вищими за довжину хвилі; діаграма антени — одна пелюстка, а поза нею прийнято бічне випромінювання на рівні −10 дБі. Значення ε<sub>r</sub> і σ у списку орієнтовні, для хвиль довших за 1 м; на вищих частотах введіть свої.</p>
+  </section>
+</div>
+</div>
+</main>
+<script>
+const C = 3e8, RAD = Math.PI / 180;
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 2) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString("uk-UA", {maximumFractionDigits: d}).replace("-", "−");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const norm = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return a <= -179.9999 ? 180 : a; };
+const db = v => 20 * Math.log10(Math.max(v, 1e-9));
+
+// ---- комплексні числа [Re, Im] ----
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const div = (a, b) => { const m = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / m, (a[1] * b[0] - a[0] * b[1]) / m]; };
+const csqrt = a => { const m = Math.hypot(a[0], a[1]), p = Math.atan2(a[1], a[0]) / 2, q = Math.sqrt(m); return [q * Math.cos(p), q * Math.sin(p)]; };
+
+// ---- антена: нормована діаграма та підсилення ----
+const gauss = (d, w) => Math.pow(2, -4 * (d / w) ** 2);           // за потужністю: на краю променя (δ = θ/2) — половина
+const gainCache = {};
+function gain(w) {                                                  // КСД = 2 / ∫ F²(δ) sin δ dδ
+  if (gainCache[w]) return gainCache[w];
+  const N = 4000, top = Math.min(180, 4 * w), h = top / N * RAD; let s = 0;
+  for (let i = 0; i < N; i++) { const d = (i + .5) * top / N; s += gauss(d, w) * Math.sin(d * RAD) * h; }
+  return gainCache[w] = 2 / s;
+}
+const pattern = (d, w) => Math.sqrt(Math.max(gauss(d, w), 0.1 / gain(w)));  // за полем, бічні пелюстки −10 дБі
+
+// ---- коефіцієнт відбиття Френеля, psi — кут ковзання ----
+function reflection(psi, eps, sig, lam, pol) {
+  const e = [eps, -60 * lam * sig], s = Math.sin(psi), c = Math.cos(psi), q = csqrt([e[0] - c * c, e[1]]);
+  const a = pol === "h" ? [s, 0] : mul(e, [s, 0]);
+  return div(sub(a, q), add(a, q));
+}
+
+// ---- модель: пряма + відбита хвиля над пласкою Землею ----
+function model(p) {
+  const {D, h1, h2, lam} = p;
+  const r1 = Math.hypot(D, h1 - h2), r2 = Math.hypot(D, h1 + h2), dr = 4 * h1 * h2 / (r1 + r2);
+  const psi = Math.atan2(h1 + h2, D), ed = Math.atan2(h2 - h1, D) / RAD, er = -psi / RAD;   // кути виходу променів
+  const f1 = pattern(p.a1 - ed, p.w1), f2 = pattern(p.a2 + ed, p.w2);
+  const g1 = pattern(p.a1 - er, p.w1), g2 = pattern(p.a2 - er, p.w2);
+  const G = reflection(psi, p.eps, p.sig, lam, p.pol), R = Math.hypot(G[0], G[1]), phR = norm(Math.atan2(G[1], G[0]) / RAD);
+  const A1 = f1 * f2, A2 = g1 * g2 * R * r1 / r2, ph = norm(phR - 360 * (dr / lam % 1));
+  const E = Math.sqrt(Math.max(0, A1 * A1 + A2 * A2 + 2 * A1 * A2 * Math.cos(ph * RAD)));
+  const G1 = gain(p.w1), G2 = gain(p.w2), P0 = p.P * G1 * G2 * (lam / (4 * Math.PI * r1)) ** 2;
+  return {r1, r2, dr, psi, ed, er, f1, f2, g1, g2, R, phR, A1, A2, ph, E, G1, G2, P0, x0: D * h1 / (h1 + h2)};
+}
+
+// ділянка землі, суттєва для відбиття: точки, де шлях довший за r₂ не більше ніж на λ/2
+function footprint(p, m) {
+  const lim = m.r2 + p.lam / 2, path = (x, y) => Math.hypot(x, y, p.h1) + Math.hypot(p.D - x, y, p.h2);
+  const edge = f => { let a = 0, b = lim; for (let i = 0; i < 60; i++) { const c = (a + b) / 2; f(c) < lim ? a = c : b = c; } return a; };
+  const xa = m.x0 - edge(t => path(m.x0 - t, 0)), xb = m.x0 + edge(t => path(m.x0 + t, 0)), xc = (xa + xb) / 2;
+  const b = edge(t => path(xc, t)), a = (xb - xa) / 2;
+  let n = 0, lit = 0; const ax = Math.cos(p.a1 * RAD), az = Math.sin(p.a1 * RAD), K = 60;
+  for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) {
+    const s = (i + .5) / K * 2 - 1, t = (j + .5) / K * 2 - 1; if (s * s + t * t > 1) continue;
+    const x = xc + a * s, y = b * t, c = (x * ax - p.h1 * az) / Math.hypot(x, y, p.h1); n++;
+    if (Math.acos(Math.max(-1, Math.min(1, c))) / RAD <= p.w1 / 2) lit++;
+  }
+  return {xa, xb, len: xb - xa, wid: 2 * b, lit: lit / n};
+}
+
+let P = null, M = null, Z = null, view = null;
+function read() {
+  const g = id => parseFloat($(id).value);
+  const p = {D: g("D") * 1000, lam: C / (g("f") * g("u") * 1e6), P: g("P"), pol: $("pol").value, h1: g("h1"), h2: g("h2"),
+    a1: g("a1"), a2: g("a2"), w1: g("w1"), w2: g("w2"), eps: g("eps"), sig: g("sig")};
+  if (!(p.D > 0) || !(p.lam > 0 && isFinite(p.lam))) return "Вкажіть відстань і частоту, більші за нуль.";
+  if (!(p.h1 > 0 && p.h2 > 0)) return "Висоти антен мають бути більшими за нуль.";
+  if (!(p.P > 0)) return "Вкажіть потужність, більшу за нуль.";
+  if (!(Math.abs(p.a1) <= 90 && Math.abs(p.a2) <= 90)) return "Кут нахилу має бути від −90° до 90°.";
+  if (!(p.w1 >= 1 && p.w1 <= 360 && p.w2 >= 1 && p.w2 <= 360)) return "Ширина променя має бути від 1° до 360°.";
+  if (!(p.eps >= 1 && p.sig >= 0)) return "Для землі потрібні εr ≥ 1 і σ ≥ 0.";
+  return p;
+}
+const dBm = w => 10 * Math.log10(Math.max(w, 1e-30) * 1000);
+function power(w) {
+  for (const [k, n] of [[1, "Вт"], [1e-3, "мВт"], [1e-6, "мкВт"], [1e-9, "нВт"], [1e-12, "пВт"]]) if (w >= k) return fmt(w / k) + " " + n;
+  return fmt(w / 1e-15, 3) + " фВт";
+}
+
+function update() {
+  const p = read();
+  if (typeof p === "string") { $("err").textContent = p; return; }
+  $("err").textContent = ""; P = p; const m = M = model(p); Z = footprint(p, m);
+  const deg = (v, d = 1) => fmt(v, d) + "°", psiD = m.psi / RAD, eff = db(m.E) - db(m.A1), ratio = m.A2 / m.A1, P2 = m.P0 * m.E ** 2;
+  const c60 = 60 * p.lam * p.sig;
+
+  $("rE").textContent = fmt(Math.abs(eff), 1) + " дБ";
+  $("rEs").textContent = Math.abs(eff) < 0.05 ? "відбиття не змінює сигнал" : eff > 0 ? "відбита хвиля посилює сигнал" : "відбита хвиля послаблює сигнал";
+  $("rP").textContent = fmt(dBm(P2), 1); $("rPs").textContent = "потужність на приймачі, дБм (" + power(P2) + ")";
+  $("rF").textContent = deg(Math.abs(m.ph), 0);
+  $("rFs").textContent = "зсув фаз між хвилями (0° — у фазі, 180° — у протифазі)";
+  $("rR").textContent = fmt(m.R ** 2 * 100, 0) + " %"; $("rRs").textContent = "потужності хвилі відбивається від землі";
+
+  $("s1").textContent = `Δ = arctg((${fmt(p.h1)} + ${fmt(p.h2)}) / ${fmt(p.D)}) = ${deg(psiD, 2)}; φ = 90° − ${deg(psiD, 2)} = ${deg(90 - psiD, 2)}`;
+  $("s2").textContent = `x₀ = ${fmt(p.D)} · ${fmt(p.h1)} / (${fmt(p.h1)} + ${fmt(p.h2)}) = ${fmt(m.x0)} м від передавача`;
+  $("s3").textContent = `r₁ = √(${fmt(p.D)}² + (${fmt(p.h1)} − ${fmt(p.h2)})²) = ${fmt(m.r1, 3)} м; r₂ = √(${fmt(p.D)}² + (${fmt(p.h1)} + ${fmt(p.h2)})²) = ${fmt(m.r2, 3)} м`;
+  $("s4").textContent = `λ = 3 · 10⁸ / f = ${fmt(p.lam, 4)} м; Δr = 4 · ${fmt(p.h1)} · ${fmt(p.h2)} / (${fmt(m.r1, 3)} + ${fmt(m.r2, 3)}) = ${fmt(m.dr, 3)} м = ${fmt(m.dr / p.lam, 3)} λ`;
+  $("s5").textContent = `ε̇ = ${fmt(p.eps)} − j · 60 · ${fmt(p.lam, 4)} · ${fmt(p.sig, 5)} = ${fmt(p.eps)} − j${fmt(c60, 2)}`;
+  $("s6t").textContent = "Коефіцієнт відбиття, " + (p.pol === "h" ? "горизонтальна" : "вертикальна") + " поляризація";
+  $("s6f").textContent = p.pol === "h" ? "R = (sin Δ − √(ε̇ − cos²Δ)) / (sin Δ + √(ε̇ − cos²Δ))" : "R = (ε̇ · sin Δ − √(ε̇ − cos²Δ)) / (ε̇ · sin Δ + √(ε̇ − cos²Δ))";
+  $("s6").textContent = `sin Δ = ${fmt(Math.sin(m.psi), 4)}, cos²Δ = ${fmt(Math.cos(m.psi) ** 2, 4)} → |R| = ${fmt(m.R, 3)}, φR = ${deg(m.phR)}; |R|² = ${fmt(m.R ** 2, 3)}`;
+  $("s7").textContent = `Пряма: δ₁ = ${deg(Math.abs(p.a1 - m.ed))}, δ₂ = ${deg(Math.abs(p.a2 + m.ed))} → F₁ = ${fmt(m.f1, 3)}, F₂ = ${fmt(m.f2, 3)}. Відбита: δ₁′ = ${deg(Math.abs(p.a1 - m.er))}, δ₂′ = ${deg(Math.abs(p.a2 - m.er))} → F₁′ = ${fmt(m.g1, 3)}, F₂′ = ${fmt(m.g2, 3)}`;
+  $("s8").textContent = `A₁ = ${fmt(m.f1, 3)} · ${fmt(m.f2, 3)} = ${fmt(m.A1, 3)}; A₂ = ${fmt(m.g1, 3)} · ${fmt(m.g2, 3)} · ${fmt(m.R, 3)} · ${fmt(m.r1, 1)} / ${fmt(m.r2, 1)} = ${fmt(m.A2, 3)}`;
+  $("s9").textContent = `ψ = ${deg(m.phR)} − 360° · ${fmt(m.dr / p.lam, 3)} = ${deg(m.phR - 360 * m.dr / p.lam)}` + (Math.abs(m.phR - 360 * m.dr / p.lam - m.ph) > 0.1 ? `, тобто ${deg(m.ph)}` : "");
+  $("s10").textContent = `√(${fmt(m.A1, 3)}² + ${fmt(m.A2, 3)}² + 2 · ${fmt(m.A1, 3)} · ${fmt(m.A2, 3)} · ${fmt(Math.cos(m.ph * RAD), 3)}) = ${fmt(m.E, 3)}, або ${fmt(db(m.E), 1)} дБ`;
+  $("s11").textContent = `G₁ = ${fmt(m.G1, 1)}, G₂ = ${fmt(m.G2, 1)}; P₂ = ${fmt(p.P)} · ${fmt(m.G1, 1)} · ${fmt(m.G2, 1)} · (${fmt(p.lam, 4)} / (4π · ${fmt(m.r1, 1)}))² · ${fmt(m.E, 3)}² = ${power(P2)}`;
+
+  const row = (n, l, a, at, A, ph, w) => `<tr><td>${n}</td><td>${l}</td><td>${a}</td><td>${at}</td><td>${fmt(A, 3)}</td><td>${ph}</td><td>${fmt(dBm(w), 1)}</td></tr>`;
+  const sumPh = Math.atan2(m.A2 * Math.sin(m.ph * RAD), m.A1 + m.A2 * Math.cos(m.ph * RAD)) / RAD;
+  $("tb").innerHTML = row("Пряма", fmt(m.r1), deg(m.ed), fmt(-db(m.A1), 1), m.A1, "0°", m.P0 * m.A1 ** 2)
+    + row("Відбита", fmt(m.r2), deg(m.er), fmt(-db(m.g1 * m.g2), 1), m.A2, deg(m.ph, 0), m.P0 * m.A2 ** 2)
+    + row("Сума", "", "", "", m.E, deg(sumPh, 0), P2);
+
+  const a = Math.abs(m.ph);
+  $("concl").textContent = ratio < 0.05
+    ? `Відбита хвиля становить лише ${fmt(ratio * 100, 1)} % від прямої, тому на сигнал майже не впливає. ` + (m.R < 0.1 ? "За такого кута земля майже не відбиває цю поляризацію." : "Антени майже не випромінюють і не приймають у бік точки відбиття.")
+    : (ratio > 1.5 ? `Відбита хвиля сильніша за пряму в ${fmt(ratio, 1)} раза: антени спрямовано радше на землю, ніж одна на одну. ` : `Відбита хвиля становить ${fmt(ratio * 100, 0)} % від прямої. `)
+      + (a < 60 ? "Хвилі приходять майже у фазі й додаються." : a > 120 ? "Хвилі приходять майже в протифазі й гасять одна одну." : "Фази хвиль помітно різняться, тож вони додаються лише частково.");
+  const n = 2 * m.dr / p.lam, zn = Math.max(1, Math.ceil(n - 1e-9));
+  $("zone").textContent = (n <= 1 ? "Область, суттєва для поширення прямої хвилі (перша зона Френеля), торкається землі: різниця ходу менша за λ/2."
+      : `Перша зона Френеля прямої хвилі землі не торкається: точка відбиття лежить у ${zn}-й зоні (2Δr/λ = ${fmt(n)}). Відбита хвиля все одно доходить до приймача, якщо антени «бачать» точку відбиття.`)
+    + ` Ділянка землі, суттєва для відбиття, має ${fmt(Z.len, 0)} м завдовжки і ${fmt(Z.wid, 0)} м завширшки; головна пелюстка передавальної антени освітлює ${fmt(Z.lit * 100, 0)} % її площі.`;
+  const rpv = 4.12 * (Math.sqrt(p.h1) + Math.sqrt(p.h2)), w = [];
+  if (p.D / 1000 > 0.2 * rpv) w.push(`Траса ${fmt(p.D / 1000)} км довша за 0,2 · r_пр.в. = 0,2 · ${fmt(rpv, 1)} = ${fmt(0.2 * rpv, 1)} км. Кривизна Землі тут уже помітна, тому результат приблизний.`);
+  if (Math.min(p.h1, p.h2) < p.lam) w.push(`Одна з антен нижча за довжину хвилі (${fmt(p.lam)} м): модель двох променів тут неточна.`);
+  $("warn").textContent = w.join(" ");
+  draw(); draw2(); draw3();
+}
+
+function setup(cv) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.font = "12px system-ui, sans-serif"; g.lineJoin = "round";
+  return {g, W, H};
+}
+function label(g, t, x, y, al = "left", c = "--ink") {
+  g.textAlign = al; g.lineWidth = 4; g.strokeStyle = css("--panel"); g.strokeText(t, x, y); g.fillStyle = css(c); g.fillText(t, x, y);
+}
+
+function draw() {
+  if (!P) return;
+  const p = P, m = M, {g, W, H} = setup($("cv")), {D, h1, h2, lam} = p;
+  const pad = {l: 44, r: 20, t: 14, b: 40}, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const x0 = -0.06 * D, x1 = 1.06 * D, rz = Math.sqrt(lam * D) / 2;
+  const top = Math.max(h1, h2) * 1.25 + Math.min(rz, Math.max(h1, h2) * 1.2);
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw, Y = y => H - pad.b - y / top * ph, sx = pw / (x1 - x0), sy = ph / top;
+  view = {X, Y, sx, sy};
+  g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = top * i / 4; g.strokeStyle = css("--line"); g.beginPath(); g.moveTo(pad.l, Y(y)); g.lineTo(W - pad.r, Y(y)); g.stroke();
+    g.fillStyle = css("--muted"); g.textAlign = "right"; g.fillText(fmt(y, top < 8 ? 1 : 0), pad.l - 6, Y(y) + 4);
+    g.textAlign = "center"; g.fillText(fmt(D * i / 4, D < 20 ? 1 : 0) + (i === 4 ? " м" : ""), X(D * i / 4), H - 8);
+  }
+  g.save(); g.beginPath(); g.rect(pad.l, pad.t, pw, ph); g.clip();
+  // еліпс першої зони з фокусами (0, za) і (D, zb)
+  const ell = (za, zb, L, dir) => {
+    const a = L / 2 + lam / 4, c = L / 2, b = Math.sqrt(a * a - c * c), ca = D / L, sa = (zb - za) / L, N = 180;
+    for (let i = 0; i <= N; i++) {
+      const t = dir * 2 * Math.PI * i / N, u = a * Math.cos(t), v = b * Math.sin(t);
+      g[i ? "lineTo" : "moveTo"](X(D / 2 + u * ca - v * sa), Y((za + zb) / 2 + u * sa + v * ca));
+    }
+    g.closePath();
+  };
+  g.fillStyle = css("--rz"); g.beginPath(); ell(-h1, h2, m.r2, 1); ell(h1, -h2, m.r2, 1); g.fill();
+  g.fillStyle = css("--z1"); g.beginPath(); ell(h1, h2, m.r1, 1); g.fill(); g.strokeStyle = css("--accent"); g.lineWidth = 1; g.stroke();
+  // пелюстки антен: напрям у масштабі малюнка, довжина стала
+  const lobe = (x, y, tilt, w, side) => {
+    const Lp = Math.min(120, pw * 0.2); g.beginPath(); g.moveTo(X(x), Y(y));
+    for (let d = -180; d <= 180; d += Math.min(2, w / 12)) {
+      const an = (tilt + d) * RAD, dx = side * Math.cos(an) * sx, dy = -Math.sin(an) * sy, q = Math.hypot(dx, dy) || 1, F = pattern(d, w);
+      g.lineTo(X(x) + dx / q * Lp * F, Y(y) + dy / q * Lp * F);
+    }
+    g.closePath(); g.fillStyle = css("--lobe"); g.fill(); g.strokeStyle = css("--lobeline"); g.lineWidth = 1.2; g.stroke();
+  };
+  lobe(0, h1, p.a1, p.w1, 1); lobe(D, h2, p.a2, p.w2, -1);
+  // вісь променя передавальної антени та її відбиття
+  g.strokeStyle = css("--lobeline"); g.lineWidth = 1.3; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(X(0), Y(h1));
+  const t = Math.tan(p.a1 * RAD), far = 2 * D;
+  if (p.a1 < 0 && h1 / -t < far) { const xg = h1 / -t; g.lineTo(X(xg), Y(0)); g.lineTo(X(xg + (p.a1 <= -89.9 ? 0 : far)), Y(Math.min(-t * far, 50 * top))); }
+  else if (p.a1 >= 89.9) g.lineTo(X(0), Y(2 * top)); else g.lineTo(X(far), Y(h1 + t * far));
+  g.stroke(); g.setLineDash([]);
+  g.restore();
+  // земля та ділянка, суттєва для відбиття
+  g.strokeStyle = css("--ground"); g.lineWidth = 4; g.beginPath(); g.moveTo(pad.l, Y(0)); g.lineTo(W - pad.r, Y(0)); g.stroke();
+  const fa = Math.max(Z.xa, x0), fb = Math.min(Z.xb, x1);
+  g.strokeStyle = css("--warn"); g.lineWidth = 6; g.beginPath(); g.moveTo(X(fa), Y(0) + 5); g.lineTo(X(fb), Y(0) + 5); g.stroke();
+  // промені
+  g.lineWidth = 2; g.strokeStyle = css("--accent"); g.beginPath(); g.moveTo(X(0), Y(h1)); g.lineTo(X(D), Y(h2)); g.stroke();
+  g.strokeStyle = css("--warn"); g.beginPath(); g.moveTo(X(0), Y(h1)); g.lineTo(X(m.x0), Y(0)); g.lineTo(X(D), Y(h2)); g.stroke();
+  // нормаль і кути
+  const nx = X(m.x0), nh = Math.min(80, ph * 0.3);
+  g.strokeStyle = css("--muted"); g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(nx, Y(0)); g.lineTo(nx, Y(0) - nh); g.stroke(); g.setLineDash([]);
+  const an = Math.atan2(sx * D, sy * (h1 + h2)), ra = nh * 0.55;
+  g.strokeStyle = css("--ink"); g.beginPath(); g.arc(nx, Y(0), ra, -Math.PI / 2 - an, -Math.PI / 2 + an); g.stroke();
+  const ft = "φ = " + fmt(90 - m.psi / RAD, 1) + "°";
+  if (nx - pad.l > 90) label(g, ft, nx - 6, Y(0) - ra - 6, "right");
+  if (W - pad.r - nx > 90) label(g, ft, nx + 6, Y(0) - ra - 6, "left");
+  // щогли
+  g.strokeStyle = css("--ink"); g.lineWidth = 3; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(0), Y(h1)); g.moveTo(X(D), Y(0)); g.lineTo(X(D), Y(h2)); g.stroke();
+  g.fillStyle = css("--ink"); [[0, h1], [D, h2]].forEach(q => { g.beginPath(); g.arc(X(q[0]), Y(q[1]), 4.5, 0, 7); g.fill(); });
+  label(g, "Пер., α₁ = " + fmt(p.a1, 1) + "°", X(0) + 4, Y(h1) - 12, "left"); label(g, "Пр., α₂ = " + fmt(p.a2, 1) + "°", X(D) - 4, Y(h2) - 12, "right");
+}
+
+// ---- графік залежності ----
+function sweep() {
+  const p = P, k = $("sw").value, N = 1500, out = []; let a, b, lab, log = false;
+  if (k === "a1") { a = -90; b = 90; lab = "кут нахилу α₁, °"; }
+  else if (k === "h2") {
+    const per = p.lam * p.D / (2 * p.h1);
+    a = Math.max(p.h2 / 1000, p.h2 - 12 * per); b = Math.min(p.h2 + 12 * per, Math.max(2 * p.h2, Math.min(2.5 * per, 10 * p.h2))); lab = "висота h₂, м";
+  } else {
+    const n = 2 * p.h1 * p.h2 / p.lam, c = n / p.D;
+    a = Math.max(p.D / 5, n / (c + 15)); b = p.D * 4; lab = "відстань r, км";
+  }
+  for (let i = 0; i <= N; i++) { const v = a + (b - a) * i / N, q = model({...p, [k]: v}); const ref = k === "D" ? M.r1 / q.r1 : 1; out.push([v, db(q.E * ref), db(q.A1 * ref)]); }
+  return {out, a, b, lab, k, cur: k === "D" ? p.D : p[k]};
+}
+function draw2() {
+  if (!P) return;
+  const s = sweep(), {g, W, H} = setup($("cv2")), pad = {l: 44, r: 14, t: 10, b: 40}, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const cy = db(M.E); let hi = cy, lo = cy; s.out.forEach(o => { hi = Math.max(hi, o[1], o[2]); lo = Math.min(lo, o[1], o[2]); });
+  hi = Math.ceil((hi + 2) / 5) * 5; lo = Math.max(hi - 60, Math.floor((lo - 1) / 5) * 5); if (hi - lo < 15) lo = hi - 15;
+  const X = v => pad.l + (v - s.a) / (s.b - s.a) * pw, Y = v => pad.t + (hi - Math.max(lo, v)) / (hi - lo) * ph;
+  const kx = s.k === "D" ? 1000 : 1, span = (s.b - s.a) / kx, dg = span < 1 ? 3 : span < 20 ? 1 : 0, step = [5, 10, 15, 20].find(q => (hi - lo) / q <= 6);
+  g.lineWidth = 1;
+  for (let v = hi; v >= lo; v -= step) { g.strokeStyle = css("--line"); g.beginPath(); g.moveTo(pad.l, Y(v)); g.lineTo(W - pad.r, Y(v)); g.stroke(); g.fillStyle = css("--muted"); g.textAlign = "right"; g.fillText(fmt(v, 0), pad.l - 6, Y(v) + 4); }
+  for (let i = 0; i <= 4; i++) { const v = s.a + (s.b - s.a) * i / 4; g.textAlign = i === 4 ? "right" : i ? "center" : "left"; g.fillText(fmt(v / kx, dg), X(v), H - 22); }
+  g.textAlign = "center"; g.fillText(s.lab + "; рівень, дБ" + (s.k === "D" ? " відносно вільного простору на поточній відстані" : ""), pad.l + pw / 2, H - 5);
+  const ln = (i, c, w, dash) => { g.strokeStyle = css(c); g.lineWidth = w; g.setLineDash(dash); g.beginPath(); s.out.forEach((o, j) => g[j ? "lineTo" : "moveTo"](X(o[0]), Y(o[i]))); g.stroke(); g.setLineDash([]); };
+  ln(2, "--muted", 1.4, [5, 4]); ln(1, "--accent", 2, []);
+  g.fillStyle = css("--warn"); g.beginPath(); g.arc(X(s.cur), Y(cy), 5.5, 0, 7); g.fill();
+}
+
+// ---- векторна діаграма ----
+function draw3() {
+  if (!P) return;
+  const m = M, {g, W, H} = setup($("cv3")), big = Math.max(m.A1, m.E, m.A2, 1e-9);
+  const ex = m.A1 + m.A2 * Math.cos(m.ph * RAD), ey = m.A2 * Math.sin(m.ph * RAD);
+  const xl = Math.min(-m.A1, ex), xr = Math.max(m.A1, ex), k = Math.min((H / 2 - 14) / Math.max(m.A1, Math.abs(ey), big / 4), (W - (W > 520 ? 320 : 40)) / (xr - xl));
+  const ox = W / 2 - k * (xl + xr) / 2, oy = H / 2;
+  g.strokeStyle = css("--line"); g.lineWidth = 1; g.beginPath(); g.moveTo(10, oy); g.lineTo(W - 10, oy); g.stroke();
+  g.strokeStyle = css("--muted"); g.setLineDash([4, 4]); g.beginPath(); g.arc(ox, oy, k * m.A1, 0, 7); g.stroke(); g.setLineDash([]);
+  const arrow = (x1, y1, x2, y2, c, w) => {
+    const L = Math.hypot(x2 - x1, y2 - y1); if (L < 1.5) return; const a = Math.atan2(y2 - y1, x2 - x1), s = Math.min(11, L * 0.5);
+    g.strokeStyle = g.fillStyle = css(c); g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - s * .7 * Math.cos(a), y2 - s * .7 * Math.sin(a)); g.stroke();
+    g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - s * Math.cos(a - .4), y2 - s * Math.sin(a - .4)); g.lineTo(x2 - s * Math.cos(a + .4), y2 - s * Math.sin(a + .4)); g.closePath(); g.fill();
+  };
+  const ax = ox + k * m.A1, tx = ox + k * ex, ty = oy - k * ey;
+  arrow(ox, oy, tx, ty, "--ink", 4.5); arrow(ox, oy, ax, oy, "--accent", 2.5); arrow(ax, oy, tx, ty, "--warn", 2.5);
+  const key = [["--accent", "пряма " + fmt(m.A1, 3)], ["--warn", "відбита " + fmt(m.A2, 3)], ["--ink", "сума " + fmt(m.E, 3)]];
+  key.forEach((q, i) => { g.fillStyle = css(q[0]); g.fillRect(10, 12 + i * 20, 18, 4); label(g, q[1], 34, 18 + i * 20); });
+}
+
+// ---- керування ----
+function setA(i, v) { v = Math.max(-90, Math.min(90, Math.round(v * 10) / 10)); $("a" + i).value = v; $("a" + i + "r").value = v; }
+[1, 2].forEach(i => {
+  $("a" + i + "r").addEventListener("input", e => { $("a" + i).value = e.target.value; update(); });
+  $("a" + i).addEventListener("input", e => { $("a" + i + "r").value = e.target.value || 0; update(); });
+});
+document.querySelectorAll("[data-aim]").forEach(b => b.addEventListener("click", () => {
+  if (!P) return; const k = b.dataset.aim;
+  if (k === "rx") setA(1, M.ed); if (k === "gr") setA(1, M.er); if (k === "tx") setA(2, -M.ed); if (k === "gr2") setA(2, M.er);
+  update();
+}));
+$("gt").addEventListener("change", e => { if (e.target.value) { const [a, b] = e.target.value.split(","); $("eps").value = +a; $("sig").value = +b; } update(); });
+["eps", "sig"].forEach(id => $(id).addEventListener("input", () => { $("gt").value = ""; update(); }));
+["D", "f", "u", "P", "pol", "h1", "h2", "w1", "w2"].forEach(id => $(id).addEventListener("input", update));
+$("sw").addEventListener("change", draw2);
+let drag = 0;
+function point(e) {
+  const r = $("cv").getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (!drag) drag = x < (view.X(0) + view.X(P.D)) / 2 ? 1 : 2;
+  const ax = view.X(drag === 1 ? 0 : P.D), ay = view.Y(drag === 1 ? P.h1 : P.h2), dx = (drag === 1 ? x - ax : ax - x) / view.sx, dy = (ay - y) / view.sy;
+  if (Math.hypot(x - ax, y - ay) < 6) return;
+  setA(drag, Math.atan2(dy, Math.max(dx, 0)) / RAD); update();
+}
+$("cv").addEventListener("pointerdown", e => { if (!view) return; $("cv").setPointerCapture(e.pointerId); drag = 0; point(e); });
+$("cv").addEventListener("pointermove", e => { if (drag) point(e); });
+["pointerup", "pointercancel"].forEach(n => $("cv").addEventListener(n, () => drag = 0));
+const redraw = () => { draw(); draw2(); draw3(); };
+window.addEventListener("resize", redraw);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+update();
+</script>
+</body>
+</html>
