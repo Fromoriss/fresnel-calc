@@ -53,8 +53,8 @@ h2{font-size:1.05rem;margin:0 0 12px}
 .sw-gr{height:0;border-top:4px solid var(--ground)}
 .sw-r{height:14px;width:0;border-left:2px solid var(--ink);margin-left:16px;margin-right:18px}
 
-:root{--rz:rgba(180,83,42,.16);--lobe:rgba(122,82,168,.16);--lobeline:#7a52a8}
-@media (prefers-color-scheme:dark){:root{--rz:rgba(240,160,112,.16);--lobe:rgba(190,150,240,.18);--lobeline:#be96f0}}
+:root{--dir:#0062d1;--dz:rgba(0,98,209,.13);--ref:#d94400;--rz:rgba(217,68,0,.15);--lobe:rgba(168,20,160,.20);--lobeline:#a814a0;--ground:#2e7d14}
+@media (prefers-color-scheme:dark){:root{--dir:#38b6ff;--dz:rgba(56,182,255,.17);--ref:#ff8c3a;--rz:rgba(255,140,58,.19);--lobe:rgba(255,92,214,.24);--lobeline:#ff6bdc;--ground:#7ddc3a}}
 .lead{margin-bottom:12px}
 .lead+.grid{margin-top:22px}
 #cv{height:380px;touch-action:none;cursor:crosshair}
@@ -78,13 +78,40 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .sw-rf{height:0;border-top:2px solid var(--warn)}
 .sw-ft{height:0;border-top:6px solid var(--warn)}
 .sw-lb{background:var(--lobe);border:1px solid var(--lobeline)}
+main{max-width:1480px}
+#cv{height:510px}
+.fig{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:center}
+.fig .legend{gap:9px;font-size:.86rem;line-height:1.35}
+.fig .legend li{gap:10px}
+.fig .sw{width:28px;margin-top:3px}
+.fig .sw-los,.fig .sw-rf,.fig .sw-ax,.fig .sw-gr,.fig .sw-ft{margin-top:8px}
+.sw-rz{background:var(--rz);border:1px solid var(--line)}
+.sw-ax{height:2px;border-radius:0;background:repeating-linear-gradient(90deg,var(--lobeline) 0 6px,transparent 6px 11px)}
+.fig .sw-nr{width:2px;height:18px;border-radius:0;background:repeating-linear-gradient(var(--muted) 0 4px,transparent 4px 7px);margin-left:13px;margin-right:13px}
+@media (max-width:1200px){#cv{height:430px}.fig{grid-template-columns:1fr}.fig .legend{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
+@media (max-width:760px){#cv{height:360px}}
+.sw-los{border-top-color:var(--dir);border-top-width:3px}
+.sw-rf{border-top-color:var(--ref);border-top-width:3px}
+.sw-ft{border-top-color:var(--ref)}
+.sw-z1{background:var(--dz);border:1.5px solid var(--dir)}
+.sw-rz{border:1.5px solid var(--ref)}
+.sw-dot{width:10px!important;height:10px;border-radius:50%;background:var(--panel);border:3px solid var(--lobeline);margin-left:9px;margin-right:9px}
+.show{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:8px}
+.show label{display:flex;align-items:center;gap:7px;margin:0;color:var(--ink)}
+.show input{width:auto;margin:0;accent-color:var(--accent)}
+#cv4{height:340px}
+@media (max-width:640px){#cv4{height:640px}}
+.dm{color:var(--ink)!important}
+.ai{margin:8px 0 0;font-size:.84rem;color:var(--muted);line-height:1.4}
+[hidden]{display:none!important}
+#wb1 label,#wb2 label{margin-top:12px}
 </style>
 </head>
 <body>
 <main>
 <h1>Відбиття від Землі</h1>
-<p class="lead">Нахиляйте антени й дивіться, як пряма та відбита хвилі складаються на приймачі. Земля тут пласка й гладка, кут відбиття дорівнює куту падіння. Нахил можна змінити просто на малюнку: потягніть мишею біля потрібної антени.</p>
-<p class="lead"><a href="index.html">← До калькулятора зон</a> · <a href="obstacles.html">Перешкоди між антенами</a> · <a href="map.html">Траса на мапі</a></p>
+<p class="lead">Вибирайте тип антен, нахиляйте їх і дивіться, як пряма та відбита хвилі складаються на приймачі. Земля тут пласка й гладка, кут відбиття дорівнює куту падіння. Нахил можна змінити просто на малюнку: потягніть мишею біля потрібної антени.</p>
+<p class="lead"><a href="index.html">← До калькулятора зон</a> · <a href="obstacles.html">Перешкоди між антенами</a> · <a href="map.html">Траса на мапі</a> · <a href="multipath.html">Відбиття від перешкод →</a></p>
 <div class="grid">
 <div class="col">
   <section class="panel" aria-label="Вхідні дані">
@@ -97,18 +124,18 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     <select id="pol" class="wide"><option value="h">горизонтальна</option><option value="v">вертикальна</option></select>
 
     <h2 class="sub">Передавальна антена</h2>
-    <label for="h1" style="margin-top:0">Висота h₁, м</label><input id="h1" type="number" value="20" min="0.01" step="any">
+    <div id="ant1"></div>
+    <label for="h1">Висота h₁, м</label><input id="h1" type="number" value="20" min="0.01" step="any">
     <label for="a1">Кут нахилу α₁, ° (плюс — вгору, мінус — до землі)</label>
     <div class="row"><input id="a1r" type="range" min="-90" max="90" step="0.5" value="0" aria-label="Кут нахилу передавальної антени, повзунок"><input id="a1" class="num" type="number" min="-90" max="90" step="0.1" value="0"></div>
     <div class="btns"><button type="button" data-aim="rx">На приймач</button><button type="button" data-aim="gr">На точку відбиття</button></div>
-    <label for="w1">Ширина променя θ₁, ° (за рівнем −3 дБ)</label><input id="w1" type="number" value="30" min="1" max="360" step="any">
 
     <h2 class="sub">Приймальна антена</h2>
-    <label for="h2" style="margin-top:0">Висота h₂, м</label><input id="h2" type="number" value="10" min="0.01" step="any">
+    <div id="ant2"></div>
+    <label for="h2">Висота h₂, м</label><input id="h2" type="number" value="10" min="0.01" step="any">
     <label for="a2">Кут нахилу α₂, °</label>
     <div class="row"><input id="a2r" type="range" min="-90" max="90" step="0.5" value="0" aria-label="Кут нахилу приймальної антени, повзунок"><input id="a2" class="num" type="number" min="-90" max="90" step="0.1" value="0"></div>
     <div class="btns"><button type="button" data-aim="tx">На передавач</button><button type="button" data-aim="gr2">На точку відбиття</button></div>
-    <label for="w2">Ширина променя θ₂, °</label><input id="w2" type="number" value="60" min="1" max="360" step="any">
 
     <h2 class="sub">Земля</h2>
     <label for="gt" style="margin-top:0">Тип поверхні</label>
@@ -124,16 +151,31 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     <div class="fx"><p>Різниця ходу</p><code>Δr = r₂ − r₁ = 4h₁h₂ / (r₁ + r₂)</code><small id="s4"></small></div>
     <div class="fx"><p>Комплексна проникність землі</p><code>ε̇ = ε<sub>r</sub> − j · 60 · λ · σ</code><small id="s5"></small></div>
     <div class="fx"><p id="s6t">Коефіцієнт відбиття</p><code id="s6f"></code><small id="s6"></small></div>
-    <div class="fx"><p>Діаграма спрямованості (за полем)</p><code>F(δ) = 2<sup>−2(δ/θ)²</sup></code><small>δ — кут між віссю антени та променем</small><small id="s7"></small></div>
-    <div class="fx"><p>Амплітуди хвиль на приймачі</p><code>A₁ = F₁ · F₂, A₂ = F₁′ · F₂′ · |R| · r₁ / r₂</code><small id="s8"></small></div>
-    <div class="fx"><p>Зсув фаз між хвилями</p><code>ψ = φ<sub>R</sub> − 360° · Δr / λ</code><small id="s9"></small></div>
+    <div class="fx"><p>Діаграма спрямованості (за полем)</p><code id="s7f"></code><small>δ — кут між віссю антени та променем; у розрахунку F нормовано до найбільшого значення. Для вертикальної поляризації це площина E, для горизонтальної — площина H</small><small id="s7"></small></div>
+    <div class="fx"><p>Амплітуди хвиль на приймачі</p><code id="s8f"></code><small id="s8"></small></div>
+    <div class="fx"><p>Зсув фаз між хвилями</p><code>ψ = φ<sub>R</sub> − 360° · Δr / λ + φ<sub>А</sub></code><small>φ<sub>А</sub> — різниця фаз, яку вносять самі антени (0° або 180°, якщо промінь потрапив у бічну пелюстку іншого знака)</small><small id="s9"></small></div>
     <div class="fx"><p>Сумарне поле</p><code>E/E₀ = √( A₁² + A₂² + 2A₁A₂ · cos ψ )</code><small id="s10"></small></div>
     <div class="fx"><p>Потужність на вході приймача</p><code>P₂ = P₁G₁G₂ · ( λ / 4πr₁ )² · (E/E₀)²</code><small id="s11"></small></div>
   </section>
 </div>
 <div class="col">
   <section class="panel" aria-label="Результат">
-    <canvas id="cv" role="img" aria-label="Пряма та відбита хвилі між антенами"></canvas>
+    <div class="show"><label><input type="checkbox" id="vl" checked> Діаграми спрямованості</label><label><input type="checkbox" id="vd" checked> Зона прямої хвилі</label><label><input type="checkbox" id="vr" checked> Зона відбитої хвилі</label></div>
+    <div class="fig">
+      <canvas id="cv" role="img" aria-label="Пряма та відбита хвилі між антенами"></canvas>
+      <ul class="legend" aria-label="Пояснення до малюнка">
+        <li><i class="sw sw-los"></i><span>Пряма хвиля</span></li>
+        <li><i class="sw sw-z1"></i><span>Перша зона Френеля прямої хвилі (суттєва область)</span></li>
+        <li><i class="sw sw-rf"></i><span>Відбита хвиля: іде до землі, а від неї до приймача</span></li>
+        <li><i class="sw sw-rz"></i><span>Перша зона Френеля відбитої хвилі. Вона повторює її шлях, тому теж спускається до землі</span></li>
+        <li><i class="sw sw-ft"></i><span>Ділянка землі, суттєва для відбиття</span></li>
+        <li><i class="sw sw-nr"></i><span>Нормаль до землі: кути φ по обидва боки рівні</span></li>
+        <li><i class="sw sw-lb"></i><span>Діаграма спрямованості: що далі її край від антени, то сильніше вона випромінює (приймає) в цьому напрямку</span></li>
+        <li><i class="sw sw-dot"></i><span>Де промінь перетинає край діаграми: видно, яка частка поля йде в пряму та у відбиту хвилю</span></li>
+        <li><i class="sw sw-ax"></i><span>Вісь променя передавальної антени; від землі відбивається під тим самим кутом</span></li>
+        <li><i class="sw sw-gr"></i><span>Земля</span></li>
+      </ul>
+    </div>
     <div class="res">
       <div><b id="rE">—</b><span id="rEs">вплив відбитої хвилі</span></div>
       <div><b id="rP">—</b><span id="rPs">потужність на приймачі, дБм</span></div>
@@ -148,6 +190,12 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
       <tbody id="tb"></tbody>
     </table></div>
   </section>
+  <section class="panel" aria-label="Діаграми спрямованості">
+    <h2>Діаграми спрямованості антен</h2>
+    <div class="show"><label><input type="checkbox" id="pdb"> Шкала в децибелах (краще видно бічні пелюстки)</label></div>
+    <canvas id="cv4" role="img" aria-label="Діаграми спрямованості обох антен у полярних координатах"></canvas>
+    <p class="note">Тут кути справжні, без розтягування. Форма залежить від типу антени й поляризації: вибір поляризації повертає антену на 90° навколо осі. Зовнішнє коло — найсильніше випромінювання (F = 1), пунктирне — рівень −3 дБ (F = 0,707); між точками, де його перетинає пелюстка, і лежить ширина променя θ. Кольорові лінії показують напрямки прямої та відбитої хвиль, а точки на них — значення F для кожної.</p>
+  </section>
   <section class="panel" aria-label="Додавання хвиль">
     <h2>Додавання хвиль на приймачі</h2>
     <canvas id="cv3" role="img" aria-label="Векторна діаграма прямої та відбитої хвиль"></canvas>
@@ -158,17 +206,10 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     <canvas id="cv2" role="img" aria-label="Графік рівня сигналу"></canvas>
     <p class="note">Суцільна лінія — із відбиттям, пунктир — лише пряма хвиля, крапка — поточне положення. 0 дБ — вільний простір, коли антени наведено одна на одну.</p>
   </section>
-  <section class="panel" aria-label="Пояснення до малюнка">
-    <h2>Пояснення до малюнка</h2>
-    <ul class="legend">
-      <li><i class="sw sw-los"></i><span>Пряма хвиля. Заливка навколо неї — перша зона Френеля, тобто область, суттєва для поширення.</span></li>
-      <li><i class="sw sw-rf"></i><span>Відбита хвиля та її перша зона Френеля. Штрихова вертикаль у точці відбиття — нормаль до землі, кути φ по обидва боки від неї однакові.</span></li>
-      <li><i class="sw sw-ft"></i><span>Ділянка землі, суттєва для відбиття: перетин першої зони відбитої хвилі з поверхнею.</span></li>
-      <li><i class="sw sw-lb"></i><span>Пелюстки антен. Пунктир — вісь променя передавальної антени; якщо вона влучає в землю, то відбивається під тим самим кутом.</span></li>
-      <li><i class="sw sw-gr"></i><span>Земля.</span></li>
-    </ul>
+  <section class="panel" aria-label="Що спрощено">
+    <h2>Що спрощено</h2>
     <p class="note">Масштаби осей різні, тому кути на малюнку здаються більшими, ніж насправді. Правильні значення наведено в підписах і формулах.</p>
-    <p class="note">Що спрощено: Земля пласка й гладка (її вважають пласкою, доки r &lt; 0,2 · r<sub>пр.в.</sub>); поверхневої хвилі немає, тому антени мають бути вищими за довжину хвилі; діаграма антени — одна пелюстка, а поза нею прийнято бічне випромінювання на рівні −10 дБі. Значення ε<sub>r</sub> і σ у списку орієнтовні, для хвиль довших за 1 м; на вищих частотах введіть свої.</p>
+    <p class="note">Земля пласка й гладка (її вважають пласкою, доки r &lt; 0,2 · r<sub>пр.в.</sub>); поверхневої хвилі немає, тому антени мають бути вищими за довжину хвилі; антени вважаються ідеальними: без втрат і без впливу щогли, а їхні діаграми не залежать від землі поруч. Діаграми дротових антен пораховано за розподілом струмів; для «Уда–Ягі» та логоперіодичної струми знайдено методом наведених ЕРС. У «спрощеної» антени одна пелюстка, а поза нею прийнято рівень −10 дБі. Значення ε<sub>r</sub> і σ у списку орієнтовні, для хвиль довших за 1 м; на вищих частотах введіть свої.</p>
   </section>
 </div>
 </div>
@@ -182,27 +223,246 @@ const norm = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return a <= -179.99
 const db = v => 20 * Math.log10(Math.max(v, 1e-9));
 
 // ---- комплексні числа [Re, Im] ----
-const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
-const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-const div = (a, b) => { const m = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / m, (a[1] * b[0] - a[0] * b[1]) / m]; };
+const cadd = (a, b) => [a[0] + b[0], a[1] + b[1]], csub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const cmul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const cdiv = (a, b) => { const m = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / m, (a[1] * b[0] - a[0] * b[1]) / m]; };
 const csqrt = a => { const m = Math.hypot(a[0], a[1]), p = Math.atan2(a[1], a[0]) / 2, q = Math.sqrt(m); return [q * Math.cos(p), q * Math.sin(p)]; };
-
-// ---- антена: нормована діаграма та підсилення ----
-const gauss = (d, w) => Math.pow(2, -4 * (d / w) ** 2);           // за потужністю: на краю променя (δ = θ/2) — половина
-const gainCache = {};
-function gain(w) {                                                  // КСД = 2 / ∫ F²(δ) sin δ dδ
-  if (gainCache[w]) return gainCache[w];
-  const N = 4000, top = Math.min(180, 4 * w), h = top / N * RAD; let s = 0;
-  for (let i = 0; i < N; i++) { const d = (i + .5) * top / N; s += gauss(d, w) * Math.sin(d * RAD) * h; }
-  return gainCache[w] = 2 / s;
-}
-const pattern = (d, w) => Math.sqrt(Math.max(gauss(d, w), 0.1 / gain(w)));  // за полем, бічні пелюстки −10 дБі
+const cabs = a => Math.hypot(a[0], a[1]), carg = a => Math.atan2(a[1], a[0]) / RAD;
 
 // ---- коефіцієнт відбиття Френеля, psi — кут ковзання ----
 function reflection(psi, eps, sig, lam, pol) {
   const e = [eps, -60 * lam * sig], s = Math.sin(psi), c = Math.cos(psi), q = csqrt([e[0] - c * c, e[1]]);
-  const a = pol === "h" ? [s, 0] : mul(e, [s, 0]);
-  return div(sub(a, q), add(a, q));
+  const a = pol === "h" ? [s, 0] : cmul(e, [s, 0]);
+  return cdiv(csub(a, q), cadd(a, q));
+}
+
+// ================= АНТЕНИ =================
+// Кожну антену подано струмами: поле в напрямку r̂ — це сума полів коротких відрізків дроту
+//   E(r̂) = Σ I · (dl − (dl·r̂)·r̂) · e^{jk r̂·r′}
+// Місцеві осі: b — напрям наведення, e — вздовж вібратора (площина E), h — поперек. Розміри — в довжинах хвиль.
+const K2 = 2 * Math.PI;
+
+// --- імпеданси паралельних вібраторів (метод наведених ЕРС), струм синусоїдний, Z відносно максимуму струму ---
+function mutualZ(l1, l2, d) {                                   // l — половина довжини, d — відстань, усе в λ
+  const n = 200, h = 2 * l2 / n; let re = 0, im = 0;
+  for (let i = 0; i <= n; i++) {
+    const z = -l2 + i * h, w = (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * h / 3 * Math.sin(K2 * (l2 - Math.abs(z)));
+    let a = 0, b = 0;
+    for (const [c, z0] of [[1, l1], [1, -l1], [-2 * Math.cos(K2 * l1), 0]]) { const R = Math.hypot(d, z - z0); a += c * Math.cos(K2 * R) / R; b -= c * Math.sin(K2 * R) / R; }
+    re += w * a; im += w * b;
+  }
+  return [-30 * im, 30 * re];                                      // j·30·∫…
+}
+function solve(A, B) {                                            // комплексна система лінійних рівнянь, метод Гауса
+  const n = B.length; A = A.map(r => r.map(c => c.slice())); B = B.map(c => c.slice());
+  for (let i = 0; i < n; i++) {
+    let p = i; for (let k = i + 1; k < n; k++) if (Math.hypot(...A[k][i]) > Math.hypot(...A[p][i])) p = k;
+    [A[i], A[p]] = [A[p], A[i]]; [B[i], B[p]] = [B[p], B[i]];
+    for (let k = i + 1; k < n; k++) { const q = cdiv(A[k][i], A[i][i]); for (let j = i; j < n; j++) A[k][j] = csub(A[k][j], cmul(q, A[i][j])); B[k] = csub(B[k], cmul(q, B[i])); }
+  }
+  for (let i = n - 1; i >= 0; i--) { for (let j = i + 1; j < n; j++) B[i] = csub(B[i], cmul(A[i][j], B[j])); B[i] = cdiv(B[i], A[i][i]); }
+  return B;
+}
+// відрізки вібратора з половиною довжини l у точці b, амплітуда струму I
+function rod(l, b, I, n = 24) {
+  const out = [], h = 2 * l / n;
+  for (let i = 0; i < n; i++) { const z = -l + (i + .5) * h, s = Math.sin(K2 * (l - Math.abs(z))) * h; out.push({r: [b, z, 0], d: [0, 1, 0], I: [I[0] * s, I[1] * s]}); }
+  return out;
+}
+const WIRE = 0.0025;                                              // радіус дроту, λ
+function zMatrix(L, x) { return L.map((a, i) => L.map((b, j) => mutualZ(a, b, i === j ? WIRE : Math.abs(x[i] - x[j])))); }
+function yagiGeo(N) {
+  const L = [0.241, 0.232], x = [0, 0.2];                         // рефлектор, активний вібратор
+  for (let i = 2; i < N; i++) { L.push(0.2175 - 0.0022 * Math.min(i - 2, 6)); x.push(x[i - 1] + (i === 2 ? 0.17 : Math.min(0.2 + 0.03 * (i - 2), 0.32))); }
+  return {L, x};
+}
+function yagi(N) {
+  const {L, x} = yagiGeo(N), I = solve(zMatrix(L, x), L.map((_, i) => [i === 1 ? 1 : 0, 0])), c = (x[0] + x[N - 1]) / 2;
+  return L.flatMap((l, i) => rod(l, x[i] - c, I[i]));
+}
+function lpdaGeo(N) {                                                // τ = 0,9; σ = 0,16; живлення з боку коротких, лінія схрещена
+  const tau = 0.9, sg = 0.16, L = [], x = [];
+  for (let i = 0; i < N; i++) { L.push(0.3 * tau ** i); x.push(i ? x[i - 1] + 4 * sg * L[i - 1] : 0); }
+  return {L, x};
+}
+function lpda(N) {
+  const {L, x} = lpdaGeo(N);
+  const s = L.map(l => Math.sin(K2 * l)), Z = zMatrix(L, x).map((r, i) => r.map((z, j) => [z[0] / s[i] / s[j], z[1] / s[i] / s[j]]));
+  const Y0 = 1 / 100, Y = L.map(() => L.map(() => [0, 0]));
+  for (let i = 0; i < N - 1; i++) { const a = K2 * (x[i + 1] - x[i]), c = -Y0 / Math.tan(a), q = -Y0 / Math.sin(a); Y[i][i][1] += c; Y[i + 1][i + 1][1] += c; Y[i][i + 1][1] += q; Y[i + 1][i][1] += q; }
+  Y[0][0][0] += Y0;                                               // узгоджене навантаження в кінці лінії
+  const A = L.map((_, i) => L.map((_, j) => { let q = [i === j ? 1 : 0, 0]; for (let k = 0; k < N; k++) q = cadd(q, cmul(Y[i][k], Z[k][j])); return q; }));
+  const I = solve(A, L.map((_, i) => [i === N - 1 ? 1 : 0, 0])), c = x[N - 1] / 2;
+  return L.flatMap((l, i) => rod(l, x[i] - c, [I[i][0] / s[i], I[i][1] / s[i]]));
+}
+function helix(N) {                                               // осьовий режим: виток C = λ, крок 0,22λ
+  const S = 0.22, a = 1 / K2, L0 = Math.hypot(1, S), n = Math.round(N * 24), out = [];
+  const p = L0 / (S + (2 * N + 1) / (2 * N));                     // уповільнення хвилі (умова Хансена — Вудьярда)
+  for (let i = 0; i < n; i++) {
+    const t = (i + .5) / 24, f = K2 * t, ph = -K2 * L0 * t / p, h = L0 / 24;
+    out.push({r: [S * (t - N / 2), a * Math.cos(f), a * Math.sin(f)], d: [S / L0, -Math.sin(f) / L0, Math.cos(f) / L0], I: [h * Math.cos(ph), h * Math.sin(ph)]});
+  }
+  return out;
+}
+function quad() {                                                 // квадратна рамка зі стороною λ/4, I(s) = I₀·cos(ks)
+  const out = [], q = 0.25, n = 16, h = q / n, D = [[1, 0], [0, 1], [-1, 0], [0, -1]]; let p = [-q / 2, -q / 2];
+  for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) {
+    const s = k * q + (i + .5) * h - q / 2; out.push({r: [0, p[0] + D[k][0] * h / 2, p[1] + D[k][1] * h / 2], d: [0, D[k][0], D[k][1]], I: [h * Math.cos(K2 * s), 0]});
+    p = [p[0] + D[k][0] * h, p[1] + D[k][1] * h];
+  }
+  return out;
+}
+function smallLoop() { const out = [], n = 24, a = 0.02; for (let i = 0; i < n; i++) { const f = K2 * (i + .5) / n; out.push({r: [a * Math.cos(f), a * Math.sin(f), 0], d: [-Math.sin(f), Math.cos(f), 0], I: [1, 0]}); } return out; }
+function whip(h) { const n = Math.max(24, Math.ceil(h * 40)), s = h / n, out = []; for (let i = 0; i < n; i++) { const z = (i + .5) * s; out.push({r: [0, z - h / 2, 0], d: [0, 1, 0], I: [s * Math.sin(K2 * (h - z)), 0]}); } return out; }
+
+const sinc = x => Math.abs(x) < 1e-6 ? 1 : Math.sin(x) / x;
+const cosAp = x => { const q = 1 - (2 * x / Math.PI) ** 2; return Math.abs(q) < 1e-5 ? Math.PI / 4 : Math.cos(x) / q; };
+function dishF(u) { const n = 2 * Math.ceil(20 + Math.abs(u) / 2), h = 1 / n; let s = 0, m = 0; for (let i = 0; i <= n; i++) { const x = Math.sin(Math.PI / 2 * i * h), c = Math.cos(Math.PI / 2 * i * h), w = (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * c ** 4; s += w * Math.cos(u * x); m += w; } return s / m; }
+
+const len = q => { const v = q * (1 + 1e-9); return v >= 1 ? fmt(v) + " м" : v >= 0.01 ? fmt(v * 100, 1) + " см" : fmt(v * 1000, 1) + " мм"; };   // v у метрах
+// d — розміри антени для робочої довжини хвилі l, м
+const ANT = {
+  simple: {ff: ['F = 2<sup>−2(δ/θ)²</sup>', 'F = 2<sup>−2(δ/θ)²</sup>'], n: "Одна пелюстка (спрощена)", p: "Ширина променя θ, ° (за рівнем −3 дБ)", v: 30, min: 1, max: 360, step: "any"},
+  dipole: {ff: ['F = cos(90° · sin δ) / cos δ', 'F = 1 (коло)'], n: "Симетричний вібратор (півхвильовий)", w: () => rod(0.25, 0, [1, 0]), t: "Резонансна довжина: вхідний опір активний, близько 73 Ом.",
+    d: (v, l) => `2l = 0,95 · λ/2 = 0,95 · ${fmt(l, 4)} / 2 = ${len(0.475 * l)}, кожне плече ${len(0.2375 * l)}`},
+  whip: {ff: ['F = cos δ · | ∫<sub>0</sub><sup>h</sup> sin k(h − z) · e<sup>jkz·sin δ</sup> dz |, h = λ/4', 'F = 1 (коло)'], n: "Несиметричний вібратор (чвертьхвильовий)", w: () => whip(0.25), t: "Штир із противагами, піднятий на щоглу. Випромінювання самих противаг не враховано.",
+    d: (v, l) => `h = 0,95 · λ/4 = 0,95 · ${fmt(l, 4)} / 4 = ${len(0.2375 * l)}`},
+  folded: {d: (v, l) => `2l = 0,95 · λ/2 = 0,95 · ${fmt(l, 4)} / 2 = ${len(0.475 * l)}`, ff: ['F = cos(90° · sin δ) / cos δ', 'F = 1 (коло)'], n: "Петльовий вібратор", w: () => rod(0.25, 0, [1, 0]), t: "Діаграма така сама, як у півхвильового вібратора; відрізняється вхідний опір: 4 · 73 = 292 Ом."},
+  loop: {d: (v, l) => `периметр 0,126 · λ = 0,126 · ${fmt(l, 4)} = ${len(0.126 * l)}, діаметр ${len(0.04 * l)}`, ff: ['F = 1 (коло)', 'F = | cos δ |'], n: "Рамкова мала (периметр ≪ λ)", w: smallLoop, t: "Площина рамки проходить через напрям наведення; нуль — перпендикулярно до рамки."},
+  quad: {d: (v, l) => `сторона λ/4 = ${fmt(l, 4)} / 4 = ${len(l / 4)}, периметр ${len(l)}`, ff: ['F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |', 'F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |'], n: "Рамкова з периметром λ (квадрат)", w: quad, t: "Випромінює перпендикулярно до рамки, в обидва боки однаково."},
+  yagi: {d: (v, l) => { const g = yagiGeo(v), n = v - 1; return `рефлектор 0,482 · λ = ${len(0.482 * l)}, активний вібратор 0,464 · λ = ${len(0.464 * l)}, директори від ${fmt(2 * g.L[2], 3)} · λ = ${len(2 * g.L[2] * l)}${v > 3 ? ` до ${fmt(2 * g.L[n], 3)} · λ = ${len(2 * g.L[n] * l)}` : ""}, довжина антени ${len(g.x[n] * l)}`; }, ff: ['F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |', 'F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |'], n: "Уда–Ягі (хвильовий канал)", p: "Кількість елементів", v: 6, min: 3, max: 15, step: 1, int: 1, w: yagi, t: "Рефлектор, активний вібратор і директори."},
+  lpda: {d: (v, l) => { const g = lpdaGeo(v), n = v - 1; return `вібратори від 0,6 · λ = ${len(0.6 * l)} до ${fmt(2 * g.L[n], 3)} · λ = ${len(2 * g.L[n] * l)}, кожен наступний коротший у 0,9 раза, довжина антени ${len(g.x[n] * l)}`; }, ff: ['F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |', 'F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |'], n: "Логоперіодична", p: "Кількість вібраторів", v: 10, min: 6, max: 14, step: 1, int: 1, w: lpda, t: "Працює група вібраторів, довжина яких близька до λ/2."},
+  helix: {d: (v, l) => `діаметр витка λ/π = ${fmt(l, 4)} / 3,14 = ${len(l / Math.PI)}, крок 0,22 · λ = ${len(0.22 * l)}, довжина ${len(0.22 * v * l)}`, ff: ['F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |', 'F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |'], n: "Спіральна (осьовий режим)", p: "Кількість витків", v: 8, min: 3, max: 15, step: 1, int: 1, w: helix, t: "Поляризація кругова. У парі з лінійною антеною втрачається 3 дБ."},
+  horn: {d: (v, l) => `сторона розкриву ${fmt(v)} · λ = ${fmt(v)} · ${fmt(l, 4)} = ${len(v * l)}`, ff: ['F = | sin u / u | · (1 + cos δ)/2, u = πa · sin δ / λ', 'F = | cos u / (1 − (2u/π)²) | · (1 + cos δ)/2, u = πa · sin δ / λ'], n: "Рупорна", p: "Сторона розкриву, у λ", v: 3, min: 1, max: 10, step: 0.5, t: "Квадратний розкрив: рівномірне поле в площині E, косинусне в площині H.",
+    f: (u, e, h, v) => sinc(Math.PI * v * e) * cosAp(Math.PI * v * h) * (1 + u) / 2},
+  dish: {d: (v, l) => `діаметр ${fmt(v)} · λ = ${fmt(v)} · ${fmt(l, 4)} = ${len(v * l)}`, ff: ['F = | 8J₂(u) / u² | · (1 + cos δ)/2, u = πd · sin δ / λ', 'F = | 8J₂(u) / u² | · (1 + cos δ)/2, u = πd · sin δ / λ'], n: "Параболічна (дзеркальна)", p: "Діаметр дзеркала, у λ", v: 10, min: 3, max: 60, step: 1, t: "Поле спадає до краю дзеркала, тому бічні пелюстки низькі.",
+    f: (u, e, h, v) => dishF(Math.PI * v * Math.hypot(e, h)) * (1 + u) / 2, axial: 1},
+};
+const GROUPS = [["Проста модель", ["simple"]], ["Вібраторні", ["dipole", "whip", "folded"]], ["Рамкові", ["loop", "quad"]], ["Багатоелементні та біжучої хвилі", ["yagi", "lpda", "helix"]], ["Апертурні", ["horn", "dish"]]];
+
+function fieldAt(seg, u) {                                        // комплексний вектор E у напрямку u = [b, e, h]
+  const E = [0, 0, 0, 0, 0, 0];
+  for (const s of seg) {
+    const ph = K2 * (u[0] * s.r[0] + u[1] * s.r[1] + u[2] * s.r[2]), c = Math.cos(ph), q = Math.sin(ph);
+    const a = s.I[0] * c - s.I[1] * q, b = s.I[0] * q + s.I[1] * c;
+    for (let i = 0; i < 3; i++) { E[2 * i] += a * s.d[i]; E[2 * i + 1] += b * s.d[i]; }
+  }
+  const pr = E[0] * u[0] + E[2] * u[1] + E[4] * u[2], pi = E[1] * u[0] + E[3] * u[1] + E[5] * u[2];
+  for (let i = 0; i < 3; i++) { E[2 * i] -= pr * u[i]; E[2 * i + 1] -= pi * u[i]; }
+  return E;
+}
+const antCache = {};
+// таблиця діаграми у вертикальній площині: складові v (у площині) та h (поперек), δ від −180° до 180°
+function antenna(type, val, pol) {
+  const key = type + "|" + val + "|" + pol; if (antCache[key]) return antCache[key];
+  const A = ANT[type], fine = type === "dish" || type === "horn" ? 0.05 : type === "simple" ? Math.min(0.25, val / 40) : 0.25, n = Math.round(360 / fine), st = 360 / n;
+  const T = [0, 1, 2, 3].map(() => new Float64Array(n + 1)); let G = 1, mx = 0;
+  if (type === "simple") {
+    const N = 4000, top = Math.min(180, 4 * val), h = top / N * RAD, g = d => Math.pow(2, -4 * (d / val) ** 2); let s = 0;
+    for (let i = 0; i < N; i++) { const d = (i + .5) * top / N; s += g(d) * Math.sin(d * RAD) * h; }
+    G = 2 / s; mx = 1; const k = pol === "v" ? 0 : 2;
+    for (let i = 0; i <= n; i++) T[k][i] = Math.sqrt(Math.max(g(-180 + i * st), 0.1 / G));
+  } else {
+    const seg = A.w ? A.w(val) : null, pw = u => { if (!seg) return A.f(u[0], u[1], u[2], val) ** 2; const E = fieldAt(seg, u); return E.reduce((q, x) => q + x * x, 0); };
+    let s = 0; const nt = seg ? 72 : A.axial ? 6000 : 720, nf = seg ? 48 : A.axial ? 1 : 180;
+    for (let i = 0; i < nt; i++) { const t = Math.PI * (i + .5) / nt; let q = 0; for (let j = 0; j < nf; j++) { const f = K2 * (j + .5) / nf / (seg ? 1 : 4), P = pw([Math.cos(t), Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f)]); q += P; if (P > mx) mx = P; } s += q / nf * Math.sin(t) * Math.PI / nt; }
+    for (let i = 0; i <= n; i++) {
+      const d = (-180 + i * st) * RAD, c = Math.cos(d), q = Math.sin(d), u = pol === "v" ? [c, q, 0] : [c, 0, q];
+      if (!seg) { T[pol === "v" ? 0 : 2][i] = A.f(u[0], u[1], u[2], val); mx = Math.max(mx, T[pol === "v" ? 0 : 2][i] ** 2); continue; }
+      const E = fieldAt(seg, u), a = pol === "v" ? 2 : 4, b = pol === "v" ? 4 : 2, sg = pol === "v" ? -1 : 1;   // поворот навколо осі b на 90°
+      T[0][i] = -q * E[0] + c * E[a]; T[1][i] = -q * E[1] + c * E[a + 1]; T[2][i] = sg * E[b]; T[3][i] = sg * E[b + 1];
+      mx = Math.max(mx, T[0][i] ** 2 + T[1][i] ** 2 + T[2][i] ** 2 + T[3][i] ** 2);
+    }
+    G = 2 * mx / s; const k = 1 / Math.sqrt(mx); T.forEach(a => { for (let i = 0; i <= n; i++) a[i] *= k; });
+  }
+  const at = d => { d = ((d + 180) % 360 + 360) % 360 / st; const i = Math.min(n - 1, Math.floor(d)), t = d - i; return T.map(a => a[i] + (a[i + 1] - a[i]) * t); };
+  const F = d => Math.hypot(...at(d));
+  // ширина променя та найбільша з інших пелюсток
+  const m = new Float64Array(n); let ip = 0; for (let i = 0; i < n; i++) { m[i] = Math.hypot(T[0][i], T[1][i], T[2][i], T[3][i]); }
+  const i0 = n / 2; for (let j = 0; j < n; j++) { const i = (i0 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) + n) % n; if (m[i] > m[ip] * 1.0005 || j === 0) ip = i; }
+  const M = m[ip], W = i => m[((i % n) + n) % n]; let bw = null, sl = null, r = 0, l = 0;
+  while (r < n && W(ip + r) > M * Math.SQRT1_2) r++; while (l < n && W(ip - l) > M * Math.SQRT1_2) l++;
+  if (r < n && (r + l) * st < 175) {
+    bw = (r + l - 1) * st; while (W(ip + r + 1) <= W(ip + r) && r < n) r++; while (W(ip - l - 1) <= W(ip - l) && l < n) l++;
+    for (let i = ip + r; i <= ip - l + n; i++) if (W(i) > 1e-4 * M && Math.abs((i - ip) * st - 180) > 30 && W(i) >= W(i - 1) && W(i) >= W(i + 1) && W(i) > (sl || 0)) sl = W(i);
+  }
+  let back = 0; for (let d = -30; d <= 30; d += st) back = Math.max(back, W(ip + Math.round((180 + d) / st)));
+  return antCache[key] = {type, val, pol, G, at, F, st, bw, sl: sl ? 20 * Math.log10(sl / M) : null, back: 20 * Math.log10(Math.max(back / M, 1e-3)), peak: -180 + ip * st, M};
+}
+
+// ================= СПІЛЬНІ ЕЛЕМЕНТИ СТОРІНОК =================
+const dBm = w => 10 * Math.log10(Math.max(w, 1e-30) * 1000);
+function power(w) {
+  for (const [k, n] of [[1, "Вт"], [1e-3, "мВт"], [1e-6, "мкВт"], [1e-9, "нВт"], [1e-12, "пВт"]]) if (w >= k) return fmt(w / k) + " " + n;
+  return fmt(w / 1e-15, 3) + " фВт";
+}
+function setup(cv) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.font = "12px system-ui, sans-serif"; g.lineJoin = "round";
+  return {g, W, H};
+}
+function label(g, t, x, y, al = "left", c = "--ink") {
+  g.textAlign = al; g.lineWidth = 4; g.strokeStyle = css("--panel"); g.strokeText(t, x, y); g.fillStyle = css(c); g.fillText(t, x, y);
+}
+const antName = a => a.type === "yagi" ? ANT.yagi.n : ANT[a.type].n[0].toLowerCase() + ANT[a.type].n.slice(1);
+// поля вибору антени; i = 1 (передавальна) або 2 (приймальна)
+function antennaUI(i, type, val, onChange) {
+  const box = $("ant" + i), mem = {};
+  box.innerHTML = `<label for="t${i}">Тип антени</label><select id="t${i}" class="wide">${GROUPS.map(q => `<optgroup label="${q[0]}">${q[1].map(k => `<option value="${k}">${ANT[k].n}</option>`).join("")}</optgroup>`).join("")}</select>
+    <div id="wb${i}"><label for="w${i}" id="wl${i}"></label><input id="w${i}" type="number"></div><p class="ai dm" id="td${i}"></p><p class="ai" id="ti${i}"></p>`;
+  const set = (k, v) => {
+    const A = ANT[k], w = $("w" + i); $("wb" + i).hidden = !A.p; if (!A.p) return;
+    $("wl" + i).textContent = A.p; w.min = A.min; w.max = A.max; w.step = A.int ? 1 : "any"; w.value = v ?? mem[k] ?? A.v;
+  };
+  $("t" + i).value = type; set(type, val);
+  $("t" + i).addEventListener("change", e => { set(e.target.value); onChange(); });
+  $("w" + i).addEventListener("input", () => { mem[$("t" + i).value] = $("w" + i).value; onChange(); });
+}
+// зчитує антену; повертає об'єкт антени або рядок з помилкою
+function readAntenna(i, pol, lam) {
+  const k = $("t" + i).value, A = ANT[k]; let v = 0;
+  if (A.p) { v = parseFloat($("w" + i).value); if (A.int) v = Math.round(v); if (!(v >= A.min && v <= A.max)) return `${A.n}: значення має бути від ${fmt(A.min)} до ${fmt(A.max)}.`; }
+  const a = antenna(k, v, pol);
+  $("td" + i).textContent = A.d ? "Розміри для λ = " + fmt(lam, 4) + " м: " + A.d(v, lam) + "." : "";
+  $("ti" + i).textContent = `КСД ${fmt(10 * Math.log10(a.G), 1)} дБі. ` + (a.bw === null ? "У вертикальній площині випромінює майже однаково в усі боки. "
+    : `Ширина променя ${fmt(a.bw, 1)}°, бічні пелюстки ${a.sl === null ? "відсутні" : fmt(a.sl, 1) + " дБ"}, назад ${a.back <= -59 ? "менше −60" : fmt(a.back, 1)} дБ. `)
+    + (Math.abs(a.peak) > 5 && a.bw !== null ? `Максимум під кутом ±${fmt(Math.abs(a.peak), 0)}° до осі. ` : "") + (A.t || "");
+  return a;
+}
+// напрям у місцевих кутах антени: δ = кут місця − нахил
+const dot2 = (u, w, Rv, Rh) => {                                  // добуток полів двох антен за обома поляризаціями
+  let v = cmul([u[0], u[1]], [w[0], w[1]]), h = cmul([u[2], u[3]], [-w[2], -w[3]]);
+  if (Rv) { v = cmul(v, Rv); h = cmul(h, Rh); } return cadd(v, h);
+};
+// пелюстка на малюнку траси: напрям у масштабі осей, довжина Lp пропорційна F
+function drawLobe(g, px, py, sx, sy, tilt, ant, side, Lp, line) {
+  g.beginPath();
+  for (let d = -180; d <= 180; d += ant.st > 0.2 ? 0.25 : 0.1) {
+    const an = (tilt + d) * RAD, dx = side * Math.cos(an) * sx, dy = -Math.sin(an) * sy, q = Math.hypot(dx, dy) || 1, F = ant.F(d);
+    g.lineTo(px + dx / q * Lp * F, py + dy / q * Lp * F);
+  }
+  g.closePath(); if (!line) { g.fillStyle = css("--lobe"); g.fill(); } g.strokeStyle = css("--lobeline"); g.lineWidth = 2; g.stroke();
+}
+// полярна діаграма; rays = [[кут місця, F, колір, підпис], …]
+function drawPolar(g, cx, cy, Rr, name, tilt, ant, side, rays, dB) {
+  const rho = F => dB ? Math.max(0, 1 + db(F) / 40) : F, pt = (e, r) => [cx + side * Math.cos(e * RAD) * r, cy - Math.sin(e * RAD) * r];
+  g.lineWidth = 1; g.strokeStyle = css("--line");
+  for (let e = 0; e < 180; e += 30) { const a = pt(e, Rr), b = pt(e + 180, Rr); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+  (dB ? [1, 0.75, 0.5, 0.25] : [1, 0.5]).forEach(q => { g.beginPath(); g.arc(cx, cy, Rr * q, 0, 7); g.stroke(); });
+  g.strokeStyle = css("--muted"); g.setLineDash([4, 4]); g.beginPath(); g.arc(cx, cy, Rr * rho(Math.SQRT1_2), 0, 7); g.stroke(); g.setLineDash([]);
+  g.fillStyle = css("--muted"); g.textAlign = "center";
+  [-90, -60, -30, 0, 30, 60, 90].forEach(e => { const q = pt(e, Rr + 16); g.fillText((e > 0 ? "+" : "") + fmt(e, 0) + "°", q[0], q[1] + 4); });
+  g.beginPath(); for (let d = -180; d <= 180; d += Math.max(ant.st, 0.1)) g.lineTo(...pt(tilt + d, Rr * rho(ant.F(d))));
+  g.closePath(); g.fillStyle = css("--lobe"); g.fill(); g.strokeStyle = css("--lobeline"); g.lineWidth = 2; g.stroke();
+  g.setLineDash([6, 5]); g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(...pt(tilt, Rr)); g.stroke(); g.setLineDash([]);
+  rays.forEach(q => {
+    g.strokeStyle = css(q[2]); g.lineWidth = q[3] ? 2.4 : 1.6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(...pt(q[0], Rr)); g.stroke();
+    g.beginPath(); g.arc(...pt(q[0], Rr * rho(q[1])), q[3] ? 5 : 3.5, 0, 7); g.fillStyle = css("--panel"); g.fill(); g.lineWidth = 2.6; g.stroke();
+  });
+  if (dB) { g.font = "10px system-ui, sans-serif"; [["−10", .75], ["−20", .5], ["−30", .25]].forEach(q => label(g, q[0], cx - side * 3, cy - Rr * q[1] + 3, side > 0 ? "right" : "left", "--muted")); g.font = "12px system-ui, sans-serif"; }
+  rays.filter(q => q[3]).forEach((q, i) => label(g, q[3] + " = " + fmt(q[1], 3), cx - side * (Rr + 8), cy + Rr - 14 + i * 18, side > 0 ? "right" : "left", q[2]));
+  g.font = "600 13px system-ui, sans-serif"; label(g, name, cx, cy - Rr - 30, "center"); g.font = "12px system-ui, sans-serif";
 }
 
 // ---- модель: пряма + відбита хвиля над пласкою Землею ----
@@ -210,13 +470,17 @@ function model(p) {
   const {D, h1, h2, lam} = p;
   const r1 = Math.hypot(D, h1 - h2), r2 = Math.hypot(D, h1 + h2), dr = 4 * h1 * h2 / (r1 + r2);
   const psi = Math.atan2(h1 + h2, D), ed = Math.atan2(h2 - h1, D) / RAD, er = -psi / RAD;   // кути виходу променів
-  const f1 = pattern(p.a1 - ed, p.w1), f2 = pattern(p.a2 + ed, p.w2);
-  const g1 = pattern(p.a1 - er, p.w1), g2 = pattern(p.a2 - er, p.w2);
-  const G = reflection(psi, p.eps, p.sig, lam, p.pol), R = Math.hypot(G[0], G[1]), phR = norm(Math.atan2(G[1], G[0]) / RAD);
-  const A1 = f1 * f2, A2 = g1 * g2 * R * r1 / r2, ph = norm(phR - 360 * (dr / lam % 1));
+  const u1 = p.A1.at(ed - p.a1), u2 = p.A2.at(-ed - p.a2), v1 = p.A1.at(er - p.a1), v2 = p.A2.at(er - p.a2);
+  const f1 = Math.hypot(...u1), f2 = Math.hypot(...u2), g1 = Math.hypot(...v1), g2 = Math.hypot(...v2);
+  const Rv = reflection(psi, p.eps, p.sig, lam, "v"), Rh = reflection(psi, p.eps, p.sig, lam, "h");
+  const z1 = dot2(u1, u2), z2 = dot2(v1, v2), zr = dot2(v1, v2, Rv, Rh);                    // пряма; відбита без землі; відбита
+  const G = cabs(z2) > 1e-6 ? cdiv(zr, z2) : p.pol === "h" ? Rh : Rv, R = cabs(G), phR = norm(carg(G));
+  const x1 = f1 * f2 > 1e-9 ? cabs(z1) / f1 / f2 : 1, x2 = g1 * g2 > 1e-9 ? cabs(z2) / g1 / g2 : 1;   // збіг поляризацій
+  const A1 = cabs(z1), A2 = cabs(zr) * r1 / r2, phA = A1 > 1e-9 && cabs(z2) > 1e-9 ? norm(carg(z2) - carg(z1)) : 0;
+  const ph = norm(phR + phA - 360 * (dr / lam % 1));
   const E = Math.sqrt(Math.max(0, A1 * A1 + A2 * A2 + 2 * A1 * A2 * Math.cos(ph * RAD)));
-  const G1 = gain(p.w1), G2 = gain(p.w2), P0 = p.P * G1 * G2 * (lam / (4 * Math.PI * r1)) ** 2;
-  return {r1, r2, dr, psi, ed, er, f1, f2, g1, g2, R, phR, A1, A2, ph, E, G1, G2, P0, x0: D * h1 / (h1 + h2)};
+  const G1 = p.A1.G, G2 = p.A2.G, P0 = p.P * G1 * G2 * (lam / (4 * Math.PI * r1)) ** 2;
+  return {r1, r2, dr, psi, ed, er, f1, f2, g1, g2, R, phR, phA, x1, x2, Rv, Rh, A1, A2, ph, E, G1, G2, P0, x0: D * h1 / (h1 + h2)};
 }
 
 // ділянка землі, суттєва для відбиття: точки, де шлях довший за r₂ не більше ніж на λ/2
@@ -225,39 +489,30 @@ function footprint(p, m) {
   const edge = f => { let a = 0, b = lim; for (let i = 0; i < 60; i++) { const c = (a + b) / 2; f(c) < lim ? a = c : b = c; } return a; };
   const xa = m.x0 - edge(t => path(m.x0 - t, 0)), xb = m.x0 + edge(t => path(m.x0 + t, 0)), xc = (xa + xb) / 2;
   const b = edge(t => path(xc, t)), a = (xb - xa) / 2;
-  let n = 0, lit = 0; const ax = Math.cos(p.a1 * RAD), az = Math.sin(p.a1 * RAD), K = 60;
-  for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) {
-    const s = (i + .5) / K * 2 - 1, t = (j + .5) / K * 2 - 1; if (s * s + t * t > 1) continue;
-    const x = xc + a * s, y = b * t, c = (x * ax - p.h1 * az) / Math.hypot(x, y, p.h1); n++;
-    if (Math.acos(Math.max(-1, Math.min(1, c))) / RAD <= p.w1 / 2) lit++;
-  }
-  return {xa, xb, len: xb - xa, wid: 2 * b, lit: lit / n};
+  let lit = 0; const K = 200;
+  for (let i = 0; i < K; i++) { const x = xa + (xb - xa) * (i + .5) / K, e = Math.atan2(-p.h1, x) / RAD; if (p.A1.F(e - p.a1) >= Math.SQRT1_2) lit += 1 / K; }
+  return {xa, xb, len: xb - xa, wid: 2 * b, lit};
 }
 
 let P = null, M = null, Z = null, view = null;
 function read() {
   const g = id => parseFloat($(id).value);
   const p = {D: g("D") * 1000, lam: C / (g("f") * g("u") * 1e6), P: g("P"), pol: $("pol").value, h1: g("h1"), h2: g("h2"),
-    a1: g("a1"), a2: g("a2"), w1: g("w1"), w2: g("w2"), eps: g("eps"), sig: g("sig")};
+    a1: g("a1"), a2: g("a2"), eps: g("eps"), sig: g("sig")};
   if (!(p.D > 0) || !(p.lam > 0 && isFinite(p.lam))) return "Вкажіть відстань і частоту, більші за нуль.";
   if (!(p.h1 > 0 && p.h2 > 0)) return "Висоти антен мають бути більшими за нуль.";
   if (!(p.P > 0)) return "Вкажіть потужність, більшу за нуль.";
   if (!(Math.abs(p.a1) <= 90 && Math.abs(p.a2) <= 90)) return "Кут нахилу має бути від −90° до 90°.";
-  if (!(p.w1 >= 1 && p.w1 <= 360 && p.w2 >= 1 && p.w2 <= 360)) return "Ширина променя має бути від 1° до 360°.";
   if (!(p.eps >= 1 && p.sig >= 0)) return "Для землі потрібні εr ≥ 1 і σ ≥ 0.";
+  p.A1 = readAntenna(1, p.pol, p.lam); p.A2 = readAntenna(2, p.pol, p.lam);
+  if (typeof p.A1 === "string") return p.A1; if (typeof p.A2 === "string") return p.A2;
   return p;
 }
-const dBm = w => 10 * Math.log10(Math.max(w, 1e-30) * 1000);
-function power(w) {
-  for (const [k, n] of [[1, "Вт"], [1e-3, "мВт"], [1e-6, "мкВт"], [1e-9, "нВт"], [1e-12, "пВт"]]) if (w >= k) return fmt(w / k) + " " + n;
-  return fmt(w / 1e-15, 3) + " фВт";
-}
-
 function update() {
   const p = read();
   if (typeof p === "string") { $("err").textContent = p; return; }
   $("err").textContent = ""; P = p; const m = M = model(p); Z = footprint(p, m);
-  const deg = (v, d = 1) => fmt(v, d) + "°", psiD = m.psi / RAD, eff = db(m.E) - db(m.A1), ratio = m.A2 / m.A1, P2 = m.P0 * m.E ** 2;
+  const deg = (v, d = 1) => fmt(v, d) + "°", psiD = m.psi / RAD, eff = db(m.E) - db(m.A1), ratio = m.A2 / Math.max(m.A1, 1e-9), circ = p.A1.type === "helix" || p.A2.type === "helix", P2 = m.P0 * m.E ** 2;
   const c60 = 60 * p.lam * p.sig;
 
   $("rE").textContent = fmt(Math.abs(eff), 1) + " дБ";
@@ -272,45 +527,40 @@ function update() {
   $("s3").textContent = `r₁ = √(${fmt(p.D)}² + (${fmt(p.h1)} − ${fmt(p.h2)})²) = ${fmt(m.r1, 3)} м; r₂ = √(${fmt(p.D)}² + (${fmt(p.h1)} + ${fmt(p.h2)})²) = ${fmt(m.r2, 3)} м`;
   $("s4").textContent = `λ = 3 · 10⁸ / f = ${fmt(p.lam, 4)} м; Δr = 4 · ${fmt(p.h1)} · ${fmt(p.h2)} / (${fmt(m.r1, 3)} + ${fmt(m.r2, 3)}) = ${fmt(m.dr, 3)} м = ${fmt(m.dr / p.lam, 3)} λ`;
   $("s5").textContent = `ε̇ = ${fmt(p.eps)} − j · 60 · ${fmt(p.lam, 4)} · ${fmt(p.sig, 5)} = ${fmt(p.eps)} − j${fmt(c60, 2)}`;
-  $("s6t").textContent = "Коефіцієнт відбиття, " + (p.pol === "h" ? "горизонтальна" : "вертикальна") + " поляризація";
-  $("s6f").textContent = p.pol === "h" ? "R = (sin Δ − √(ε̇ − cos²Δ)) / (sin Δ + √(ε̇ − cos²Δ))" : "R = (ε̇ · sin Δ − √(ε̇ − cos²Δ)) / (ε̇ · sin Δ + √(ε̇ − cos²Δ))";
-  $("s6").textContent = `sin Δ = ${fmt(Math.sin(m.psi), 4)}, cos²Δ = ${fmt(Math.cos(m.psi) ** 2, 4)} → |R| = ${fmt(m.R, 3)}, φR = ${deg(m.phR)}; |R|² = ${fmt(m.R ** 2, 3)}`;
-  $("s7").textContent = `Пряма: δ₁ = ${deg(Math.abs(p.a1 - m.ed))}, δ₂ = ${deg(Math.abs(p.a2 + m.ed))} → F₁ = ${fmt(m.f1, 3)}, F₂ = ${fmt(m.f2, 3)}. Відбита: δ₁′ = ${deg(Math.abs(p.a1 - m.er))}, δ₂′ = ${deg(Math.abs(p.a2 - m.er))} → F₁′ = ${fmt(m.g1, 3)}, F₂′ = ${fmt(m.g2, 3)}`;
-  $("s8").textContent = `A₁ = ${fmt(m.f1, 3)} · ${fmt(m.f2, 3)} = ${fmt(m.A1, 3)}; A₂ = ${fmt(m.g1, 3)} · ${fmt(m.g2, 3)} · ${fmt(m.R, 3)} · ${fmt(m.r1, 1)} / ${fmt(m.r2, 1)} = ${fmt(m.A2, 3)}`;
-  $("s9").textContent = `ψ = ${deg(m.phR)} − 360° · ${fmt(m.dr / p.lam, 3)} = ${deg(m.phR - 360 * m.dr / p.lam)}` + (Math.abs(m.phR - 360 * m.dr / p.lam - m.ph) > 0.1 ? `, тобто ${deg(m.ph)}` : "");
+  $("s6t").textContent = "Коефіцієнт відбиття, " + (circ ? "кругова поляризація" : (p.pol === "h" ? "горизонтальна" : "вертикальна") + " поляризація");
+  $("s6f").textContent = circ ? "R — із суми вертикальної та горизонтальної складових" : p.pol === "h" ? "R = (sin Δ − √(ε̇ − cos²Δ)) / (sin Δ + √(ε̇ − cos²Δ))" : "R = (ε̇ · sin Δ − √(ε̇ − cos²Δ)) / (ε̇ · sin Δ + √(ε̇ − cos²Δ))";
+  $("s6").textContent = (circ ? `Rв: |R| = ${fmt(cabs(m.Rv), 3)}, φ = ${deg(carg(m.Rv))}; Rг: |R| = ${fmt(cabs(m.Rh), 3)}, φ = ${deg(carg(m.Rh))}. ` : "") + `sin Δ = ${fmt(Math.sin(m.psi), 4)}, cos²Δ = ${fmt(Math.cos(m.psi) ** 2, 4)} → |R| = ${fmt(m.R, 3)}, φR = ${deg(m.phR)}; |R|² = ${fmt(m.R ** 2, 3)}`;
+  $("s7").textContent = `Пряма: δ₁ = ${deg(Math.abs(m.ed - p.a1))}, δ₂ = ${deg(Math.abs(m.ed + p.a2))} → F₁ = ${fmt(m.f1, 3)}, F₂ = ${fmt(m.f2, 3)}. Відбита: δ₁′ = ${deg(Math.abs(m.er - p.a1))}, δ₂′ = ${deg(Math.abs(m.er - p.a2))} → F₁′ = ${fmt(m.g1, 3)}, F₂′ = ${fmt(m.g2, 3)}`;
+  const f1h = ANT[p.A1.type].ff[p.pol === "v" ? 0 : 1], f2h = ANT[p.A2.type].ff[p.pol === "v" ? 0 : 1];
+  $("s7f").innerHTML = f1h === f2h ? f1h : "Пер.: " + f1h + "<br>Пр.: " + f2h;
+  const xp = Math.min(m.x1, m.x2) < 0.995, xt = v => xp ? " · " + fmt(v, 3) : "";
+  $("s8f").innerHTML = xp ? "A₁ = F₁ · F₂ · χ, A₂ = F₁′ · F₂′ · χ′ · |R| · r₁ / r₂" : "A₁ = F₁ · F₂, A₂ = F₁′ · F₂′ · |R| · r₁ / r₂";
+  $("s8").textContent = (xp ? "χ — збіг поляризацій антен. " : "") + `A₁ = ${fmt(m.f1, 3)} · ${fmt(m.f2, 3)}${xt(m.x1)} = ${fmt(m.A1, 3)}; A₂ = ${fmt(m.g1, 3)} · ${fmt(m.g2, 3)}${xt(m.x2)} · ${fmt(m.R, 3)} · ${fmt(m.r1, 1)} / ${fmt(m.r2, 1)} = ${fmt(m.A2, 3)}`;
+  const psiS = m.phR - 360 * m.dr / p.lam + m.phA, hasA = Math.abs(m.phA) > 0.05;
+  $("s9").textContent = `ψ = ${deg(m.phR)} − 360° · ${fmt(m.dr / p.lam, 3)}${hasA ? " + " + (m.phA < 0 ? "(" + deg(m.phA) + ")" : deg(m.phA)) : ""} = ${deg(psiS)}` + (Math.abs(psiS - m.ph) > 0.1 ? `, тобто ${deg(m.ph)}` : "");
   $("s10").textContent = `√(${fmt(m.A1, 3)}² + ${fmt(m.A2, 3)}² + 2 · ${fmt(m.A1, 3)} · ${fmt(m.A2, 3)} · ${fmt(Math.cos(m.ph * RAD), 3)}) = ${fmt(m.E, 3)}, або ${fmt(db(m.E), 1)} дБ`;
   $("s11").textContent = `G₁ = ${fmt(m.G1, 1)}, G₂ = ${fmt(m.G2, 1)}; P₂ = ${fmt(p.P)} · ${fmt(m.G1, 1)} · ${fmt(m.G2, 1)} · (${fmt(p.lam, 4)} / (4π · ${fmt(m.r1, 1)}))² · ${fmt(m.E, 3)}² = ${power(P2)}`;
 
   const row = (n, l, a, at, A, ph, w) => `<tr><td>${n}</td><td>${l}</td><td>${a}</td><td>${at}</td><td>${fmt(A, 3)}</td><td>${ph}</td><td>${fmt(dBm(w), 1)}</td></tr>`;
   const sumPh = Math.atan2(m.A2 * Math.sin(m.ph * RAD), m.A1 + m.A2 * Math.cos(m.ph * RAD)) / RAD;
   $("tb").innerHTML = row("Пряма", fmt(m.r1), deg(m.ed), fmt(-db(m.A1), 1), m.A1, "0°", m.P0 * m.A1 ** 2)
-    + row("Відбита", fmt(m.r2), deg(m.er), fmt(-db(m.g1 * m.g2), 1), m.A2, deg(m.ph, 0), m.P0 * m.A2 ** 2)
+    + row("Відбита", fmt(m.r2), deg(m.er), fmt(-db(m.g1 * m.g2 * m.x2), 1), m.A2, deg(m.ph, 0), m.P0 * m.A2 ** 2)
     + row("Сума", "", "", "", m.E, deg(sumPh, 0), P2);
 
   const a = Math.abs(m.ph);
   $("concl").textContent = ratio < 0.05
-    ? `Відбита хвиля становить лише ${fmt(ratio * 100, 1)} % від прямої, тому на сигнал майже не впливає. ` + (m.R < 0.1 ? "За такого кута земля майже не відбиває цю поляризацію." : "Антени майже не випромінюють і не приймають у бік точки відбиття.")
+    ? `Відбита хвиля становить лише ${fmt(ratio * 100, 1)} % від прямої, тому на сигнал майже не впливає. ` + (m.R < 0.1 ? "За такого кута земля майже не відбиває цю поляризацію." : "Антени майже не випромінюють і не приймають у бік точки відбиття або різняться поляризацією.")
     : (ratio > 1.5 ? `Відбита хвиля сильніша за пряму в ${fmt(ratio, 1)} раза: антени спрямовано радше на землю, ніж одна на одну. ` : `Відбита хвиля становить ${fmt(ratio * 100, 0)} % від прямої. `)
       + (a < 60 ? "Хвилі приходять майже у фазі й додаються." : a > 120 ? "Хвилі приходять майже в протифазі й гасять одна одну." : "Фази хвиль помітно різняться, тож вони додаються лише частково.");
   const n = 2 * m.dr / p.lam, zn = Math.max(1, Math.ceil(n - 1e-9));
   $("zone").textContent = (n <= 1 ? "Область, суттєва для поширення прямої хвилі (перша зона Френеля), торкається землі: різниця ходу менша за λ/2."
       : `Перша зона Френеля прямої хвилі землі не торкається: точка відбиття лежить у ${zn}-й зоні (2Δr/λ = ${fmt(n)}). Відбита хвиля все одно доходить до приймача, якщо антени «бачать» точку відбиття.`)
-    + ` Ділянка землі, суттєва для відбиття, має ${fmt(Z.len, 0)} м завдовжки і ${fmt(Z.wid, 0)} м завширшки; головна пелюстка передавальної антени освітлює ${fmt(Z.lit * 100, 0)} % її площі.`;
+    + ` Ділянка землі, суттєва для відбиття, має ${fmt(Z.len, 0)} м завдовжки і ${fmt(Z.wid, 0)} м завширшки; головна пелюстка передавальної антени освітлює ${fmt(Z.lit * 100, 0)} % її довжини (за рівнем −3 дБ).`;
   const rpv = 4.12 * (Math.sqrt(p.h1) + Math.sqrt(p.h2)), w = [];
   if (p.D / 1000 > 0.2 * rpv) w.push(`Траса ${fmt(p.D / 1000)} км довша за 0,2 · r_пр.в. = 0,2 · ${fmt(rpv, 1)} = ${fmt(0.2 * rpv, 1)} км. Кривизна Землі тут уже помітна, тому результат приблизний.`);
   if (Math.min(p.h1, p.h2) < p.lam) w.push(`Одна з антен нижча за довжину хвилі (${fmt(p.lam)} м): модель двох променів тут неточна.`);
   $("warn").textContent = w.join(" ");
-  draw(); draw2(); draw3();
-}
-
-function setup(cv) {
-  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
-  cv.width = W * dpr; cv.height = H * dpr;
-  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.font = "12px system-ui, sans-serif"; g.lineJoin = "round";
-  return {g, W, H};
-}
-function label(g, t, x, y, al = "left", c = "--ink") {
-  g.textAlign = al; g.lineWidth = 4; g.strokeStyle = css("--panel"); g.strokeText(t, x, y); g.fillStyle = css(c); g.fillText(t, x, y);
+  draw(); draw2(); draw3(); draw4();
 }
 
 function draw() {
@@ -337,20 +587,19 @@ function draw() {
     }
     g.closePath();
   };
-  g.fillStyle = css("--rz"); g.beginPath(); ell(-h1, h2, m.r2, 1); ell(h1, -h2, m.r2, 1); g.fill();
-  g.fillStyle = css("--z1"); g.beginPath(); ell(h1, h2, m.r1, 1); g.fill(); g.strokeStyle = css("--accent"); g.lineWidth = 1; g.stroke();
-  // пелюстки антен: напрям у масштабі малюнка, довжина стала
-  const lobe = (x, y, tilt, w, side) => {
-    const Lp = Math.min(120, pw * 0.2); g.beginPath(); g.moveTo(X(x), Y(y));
-    for (let d = -180; d <= 180; d += Math.min(2, w / 12)) {
-      const an = (tilt + d) * RAD, dx = side * Math.cos(an) * sx, dy = -Math.sin(an) * sy, q = Math.hypot(dx, dy) || 1, F = pattern(d, w);
-      g.lineTo(X(x) + dx / q * Lp * F, Y(y) + dy / q * Lp * F);
-    }
-    g.closePath(); g.fillStyle = css("--lobe"); g.fill(); g.strokeStyle = css("--lobeline"); g.lineWidth = 1.2; g.stroke();
-  };
-  lobe(0, h1, p.a1, p.w1, 1); lobe(D, h2, p.a2, p.w2, -1);
+  if ($("vd").checked) { g.fillStyle = css("--dz"); g.beginPath(); ell(h1, h2, m.r1, 1); g.fill(); g.strokeStyle = css("--dir"); g.lineWidth = 1.6; g.stroke(); }
+  if ($("vr").checked) {
+    g.fillStyle = css("--rz"); g.beginPath(); ell(-h1, h2, m.r2, 1); ell(h1, -h2, m.r2, 1); g.fill();
+    g.strokeStyle = css("--ref"); g.lineWidth = 1.6;                 // контур об'єднання двох половин
+    [[-h1, h2, h1, -h2], [h1, -h2, -h1, h2]].forEach(q => {
+      g.save(); g.beginPath(); g.rect(0, 0, W, H); ell(q[2], q[3], m.r2, 1); g.clip("evenodd");
+      g.beginPath(); ell(q[0], q[1], m.r2, 1); g.stroke(); g.restore();
+    });
+  }
+  const L1 = pw * 0.36, L2 = pw * 0.24, vl = $("vl").checked;
+  if (vl) { drawLobe(g, X(0), Y(h1), sx, sy, p.a1, p.A1, 1, L1); drawLobe(g, X(D), Y(h2), sx, sy, p.a2, p.A2, -1, L2); }
   // вісь променя передавальної антени та її відбиття
-  g.strokeStyle = css("--lobeline"); g.lineWidth = 1.3; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(X(0), Y(h1));
+  g.strokeStyle = css("--lobeline"); g.lineWidth = 1.8; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(X(0), Y(h1));
   const t = Math.tan(p.a1 * RAD), far = 2 * D;
   if (p.a1 < 0 && h1 / -t < far) { const xg = h1 / -t; g.lineTo(X(xg), Y(0)); g.lineTo(X(xg + (p.a1 <= -89.9 ? 0 : far)), Y(Math.min(-t * far, 50 * top))); }
   else if (p.a1 >= 89.9) g.lineTo(X(0), Y(2 * top)); else g.lineTo(X(far), Y(h1 + t * far));
@@ -359,13 +608,22 @@ function draw() {
   // земля та ділянка, суттєва для відбиття
   g.strokeStyle = css("--ground"); g.lineWidth = 4; g.beginPath(); g.moveTo(pad.l, Y(0)); g.lineTo(W - pad.r, Y(0)); g.stroke();
   const fa = Math.max(Z.xa, x0), fb = Math.min(Z.xb, x1);
-  g.strokeStyle = css("--warn"); g.lineWidth = 6; g.beginPath(); g.moveTo(X(fa), Y(0) + 5); g.lineTo(X(fb), Y(0) + 5); g.stroke();
+  g.strokeStyle = css("--ref"); g.lineWidth = 6; g.beginPath(); g.moveTo(X(fa), Y(0) + 5); g.lineTo(X(fb), Y(0) + 5); g.stroke();
   // промені
-  g.lineWidth = 2; g.strokeStyle = css("--accent"); g.beginPath(); g.moveTo(X(0), Y(h1)); g.lineTo(X(D), Y(h2)); g.stroke();
-  g.strokeStyle = css("--warn"); g.beginPath(); g.moveTo(X(0), Y(h1)); g.lineTo(X(m.x0), Y(0)); g.lineTo(X(D), Y(h2)); g.stroke();
+  g.lineWidth = 3; g.strokeStyle = css("--dir"); g.beginPath(); g.moveTo(X(0), Y(h1)); g.lineTo(X(D), Y(h2)); g.stroke();
+  g.strokeStyle = css("--ref"); g.beginPath(); g.moveTo(X(0), Y(h1)); g.lineTo(X(m.x0), Y(0)); g.lineTo(X(D), Y(h2)); g.stroke();
+  // точки, де промені перетинають край діаграм
+  if (vl) {
+    const dot = (xa, ya, xb, yb, L, F, c) => {
+      const dx = X(xb) - X(xa), dy = Y(yb) - Y(ya), q = Math.hypot(dx, dy); if (L * F > q || L * F < 9) return;
+      g.beginPath(); g.arc(X(xa) + dx / q * L * F, Y(ya) + dy / q * L * F, 5, 0, 7); g.fillStyle = css("--panel"); g.fill(); g.strokeStyle = css(c); g.lineWidth = 3; g.stroke();
+    };
+    dot(0, h1, D, h2, L1, m.f1, "--dir"); dot(0, h1, m.x0, 0, L1, m.g1, "--ref");
+    dot(D, h2, 0, h1, L2, m.f2, "--dir"); dot(D, h2, m.x0, 0, L2, m.g2, "--ref");
+  }
   // нормаль і кути
   const nx = X(m.x0), nh = Math.min(80, ph * 0.3);
-  g.strokeStyle = css("--muted"); g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(nx, Y(0)); g.lineTo(nx, Y(0) - nh); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = css("--ink"); g.lineWidth = 1.2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(nx, Y(0)); g.lineTo(nx, Y(0) - nh); g.stroke(); g.setLineDash([]);
   const an = Math.atan2(sx * D, sy * (h1 + h2)), ra = nh * 0.55;
   g.strokeStyle = css("--ink"); g.beginPath(); g.arc(nx, Y(0), ra, -Math.PI / 2 - an, -Math.PI / 2 + an); g.stroke();
   const ft = "φ = " + fmt(90 - m.psi / RAD, 1) + "°";
@@ -422,9 +680,18 @@ function draw3() {
     g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - s * Math.cos(a - .4), y2 - s * Math.sin(a - .4)); g.lineTo(x2 - s * Math.cos(a + .4), y2 - s * Math.sin(a + .4)); g.closePath(); g.fill();
   };
   const ax = ox + k * m.A1, tx = ox + k * ex, ty = oy - k * ey;
-  arrow(ox, oy, tx, ty, "--ink", 4.5); arrow(ox, oy, ax, oy, "--accent", 2.5); arrow(ax, oy, tx, ty, "--warn", 2.5);
-  const key = [["--accent", "пряма " + fmt(m.A1, 3)], ["--warn", "відбита " + fmt(m.A2, 3)], ["--ink", "сума " + fmt(m.E, 3)]];
+  arrow(ox, oy, tx, ty, "--ink", 4.5); arrow(ox, oy, ax, oy, "--dir", 3); arrow(ax, oy, tx, ty, "--ref", 3);
+  const key = [["--dir", "пряма " + fmt(m.A1, 3)], ["--ref", "відбита " + fmt(m.A2, 3)], ["--ink", "сума " + fmt(m.E, 3)]];
   key.forEach((q, i) => { g.fillStyle = css(q[0]); g.fillRect(10, 12 + i * 20, 18, 4); label(g, q[1], 34, 18 + i * 20); });
+}
+
+// ---- діаграми спрямованості в полярних координатах ----
+function draw4() {
+  if (!P) return;
+  const p = P, m = M, {g, W, H} = setup($("cv4")), st = W < 560, cw = st ? W : W / 2, ch = st ? H / 2 : H, Rr = Math.min(cw / 2 - 40, ch / 2 - 40);
+  const cy = ch / 2 + 12, dB = $("pdb").checked;
+  drawPolar(g, cw / 2, cy, Rr, "Передавальна: " + antName(p.A1), p.a1, p.A1, 1, [[m.ed, m.f1, "--dir", "F₁"], [m.er, m.g1, "--ref", "F₁′"]], dB);
+  drawPolar(g, st ? cw / 2 : cw * 1.5, st ? cy + ch : cy, Rr, "Приймальна: " + antName(p.A2), p.a2, p.A2, -1, [[-m.ed, m.f2, "--dir", "F₂"], [m.er, m.g2, "--ref", "F₂′"]], dB);
 }
 
 // ---- керування ----
@@ -440,8 +707,11 @@ document.querySelectorAll("[data-aim]").forEach(b => b.addEventListener("click",
 }));
 $("gt").addEventListener("change", e => { if (e.target.value) { const [a, b] = e.target.value.split(","); $("eps").value = +a; $("sig").value = +b; } update(); });
 ["eps", "sig"].forEach(id => $(id).addEventListener("input", () => { $("gt").value = ""; update(); }));
-["D", "f", "u", "P", "pol", "h1", "h2", "w1", "w2"].forEach(id => $(id).addEventListener("input", update));
+antennaUI(1, "simple", 30, update); antennaUI(2, "simple", 60, update);
+["D", "f", "u", "P", "pol", "h1", "h2"].forEach(id => $(id).addEventListener("input", update));
 $("sw").addEventListener("change", draw2);
+["vl", "vd", "vr"].forEach(id => $(id).addEventListener("change", draw));
+$("pdb").addEventListener("change", draw4);
 let drag = 0;
 function point(e) {
   const r = $("cv").getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
@@ -453,7 +723,7 @@ function point(e) {
 $("cv").addEventListener("pointerdown", e => { if (!view) return; $("cv").setPointerCapture(e.pointerId); drag = 0; point(e); });
 $("cv").addEventListener("pointermove", e => { if (drag) point(e); });
 ["pointerup", "pointercancel"].forEach(n => $("cv").addEventListener(n, () => drag = 0));
-const redraw = () => { draw(); draw2(); draw3(); };
+const redraw = () => { draw(); draw2(); draw3(); draw4(); };
 window.addEventListener("resize", redraw);
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
 update();

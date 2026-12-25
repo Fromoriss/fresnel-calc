@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Відбиття від перешкод</title>
+<style>
+:root{--bg:#eef2f4;--panel:#fff;--ink:#14232b;--muted:#5b6b73;--line:#cfd8dc;--accent:#0b6e8a;--z1:rgba(11,110,138,.30);--z2:rgba(11,110,138,.17);--z3:rgba(11,110,138,.10);--warn:#b4532a;--ground:#3f7d20;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--panel:#16252d;--ink:#e3edf1;--muted:#97aab3;--line:#2a3d47;--accent:#4cc3e0;--z1:rgba(76,195,224,.32);--z2:rgba(76,195,224,.18);--z3:rgba(76,195,224,.10);--warn:#f0a070;--ground:#9ad45a;color-scheme:dark}}
+*{box-sizing:border-box}
+a{color:var(--accent)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 22px;max-width:62ch}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-size:.9rem;color:var(--muted);margin-top:12px}
+label:first-child{margin-top:0}
+.row{display:flex;gap:8px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select{width:auto}
+canvas{width:100%;height:320px;display:block}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.res div{border-top:2px solid var(--accent);padding-top:6px}
+.res b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.res span{font-size:.85rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:.92rem}
+th{color:var(--muted);font-weight:600}
+.note{color:var(--muted);font-size:.88rem;margin-top:14px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.chk input{width:auto;margin:0}
+.err{color:var(--warn);min-height:1.4em;margin-top:10px;font-size:.9rem}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+h2{font-size:1.05rem;margin:0 0 12px}
+.fx{border:1px solid var(--accent);border-radius:8px;padding:10px 12px;margin-top:10px}
+.fx:first-of-type{margin-top:0}
+.fx p{margin:0 0 4px;font-size:.85rem;color:var(--muted)}
+.fx code{display:block;overflow-x:auto;font:1.05rem "Cambria Math","STIX Two Math","Times New Roman",serif;padding:2px 0}
+.fx small{display:block;margin-top:4px;color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.legend li{display:flex;gap:12px;align-items:flex-start}
+.sw{flex:none;display:inline-block;width:36px;height:14px;margin-top:5px;border-radius:2px}
+.sw-ant{border-left:3px solid var(--accent);border-radius:0}
+.sw-los{height:0;border-top:2px solid var(--accent)}
+.sw-z1{background:var(--z1);border:1px solid var(--line)}
+.sw-z2{background:var(--z2);border:1px solid var(--line)}
+.sw-z3{background:var(--z3);border:1px solid var(--line)}
+.sw-dash{height:0;border-top:2px dashed var(--warn)}
+.sw-gr{height:0;border-top:4px solid var(--ground)}
+.sw-r{height:14px;width:0;border-left:2px solid var(--ink);margin-left:16px;margin-right:18px}
+
+:root{--dir:#0062d1;--dz:rgba(0,98,209,.13);--ref:#d94400;--rz:rgba(217,68,0,.15);--lobe:rgba(168,20,160,.20);--lobeline:#a814a0;--ground:#2e7d14}
+@media (prefers-color-scheme:dark){:root{--dir:#38b6ff;--dz:rgba(56,182,255,.17);--ref:#ff8c3a;--rz:rgba(255,140,58,.19);--lobe:rgba(255,92,214,.24);--lobeline:#ff6bdc;--ground:#7ddc3a}}
+.lead{margin-bottom:12px}
+.lead+.grid{margin-top:22px}
+#cv{height:380px;touch-action:none;cursor:crosshair}
+#cv2{height:280px}
+#cv3{height:240px}
+.sub{margin-top:24px}
+.wide{width:100%}
+.row input[type=range]{padding:0;border:0;background:none;accent-color:var(--accent)}
+.row .num{width:92px;flex:none}
+.two>div{flex:1}
+.two{margin-top:12px}
+.two sub{line-height:0}
+.two label{margin-top:0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{font:inherit;font-size:.88rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.gh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
+.gh h2{margin:0}
+.scroll{overflow-x:auto}
+.sw-rf{height:0;border-top:2px solid var(--warn)}
+.sw-ft{height:0;border-top:6px solid var(--warn)}
+.sw-lb{background:var(--lobe);border:1px solid var(--lobeline)}
+main{max-width:1480px}
+#cv{height:510px}
+.fig{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:center}
+.fig .legend{gap:9px;font-size:.86rem;line-height:1.35}
+.fig .legend li{gap:10px}
+.fig .sw{width:28px;margin-top:3px}
+.fig .sw-los,.fig .sw-rf,.fig .sw-ax,.fig .sw-gr,.fig .sw-ft{margin-top:8px}
+.sw-rz{background:var(--rz);border:1px solid var(--line)}
+.sw-ax{height:2px;border-radius:0;background:repeating-linear-gradient(90deg,var(--lobeline) 0 6px,transparent 6px 11px)}
+.fig .sw-nr{width:2px;height:18px;border-radius:0;background:repeating-linear-gradient(var(--muted) 0 4px,transparent 4px 7px);margin-left:13px;margin-right:13px}
+@media (max-width:1200px){#cv{height:430px}.fig{grid-template-columns:1fr}.fig .legend{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
+@media (max-width:760px){#cv{height:360px}}
+.sw-los{border-top-color:var(--dir);border-top-width:3px}
+.sw-rf{border-top-color:var(--ref);border-top-width:3px}
+.sw-ft{border-top-color:var(--ref)}
+.sw-z1{background:var(--dz);border:1.5px solid var(--dir)}
+.sw-rz{border:1.5px solid var(--ref)}
+.sw-dot{width:10px!important;height:10px;border-radius:50%;background:var(--panel);border:3px solid var(--lobeline);margin-left:9px;margin-right:9px}
+.show{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:8px}
+.show label{display:flex;align-items:center;gap:7px;margin:0;color:var(--ink)}
+.show input{width:auto;margin:0;accent-color:var(--accent)}
+#cv4{height:340px}
+@media (max-width:640px){#cv4{height:640px}}
+.dm{color:var(--ink)!important}
+.ai{margin:8px 0 0;font-size:.84rem;color:var(--muted);line-height:1.4}
+[hidden]{display:none!important}
+#wb1 label,#wb2 label{margin-top:12px}
+
+:root{--obs:#a87400;--mul:#4a5560}
+@media (prefers-color-scheme:dark){:root{--obs:#ffd23f;--mul:#c9d3da}}
+#cv{height:480px;cursor:default}
+#cv3{height:300px}
+.sw-los{border-top-color:var(--dir)}
+.sw-ob1,.sw-mu{height:0;border-top:3px solid var(--obs);border-radius:0}
+.sw-mu{border-top:2px dashed var(--mul)}
+.fig .sw-ob1,.fig .sw-mu{margin-top:8px}
+.sw-hd{width:12px!important;height:12px;border-radius:50%;background:var(--panel);border:2.5px solid var(--ink);margin-left:8px;margin-right:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bar .btns{margin:0}
+.ex{display:flex;align-items:center;gap:8px;margin:0}
+.fig{grid-template-columns:minmax(0,1fr) 210px}
+.cb{flex-direction:column;gap:4px!important}
+#cv5{height:28px}
+table.ob input{width:92px;padding:5px 7px}
+table.ob select{padding:5px 7px}
+table.ob td,table.ob th{padding:5px 6px}
+tr.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.pt tr[data-n]{cursor:pointer}
+.pt tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ln{display:inline-block;width:18px;height:4px;margin-right:8px;vertical-align:middle}
+@media (max-width:1200px){.fig{grid-template-columns:1fr}}
+@media (max-width:760px){#cv{height:380px}#cv3{height:440px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Відбиття від перешкод</h1>
+<p class="lead">Розставляйте будівлі, пагорби та щити й дивіться, якими шляхами хвиля доходить до приймача і як вони складаються. Перешкоду можна тягти мишею, а за кружечок на ній — змінювати висоту чи нахил. Антени також повертаються мишею.</p>
+<p class="lead"><a href="index.html">← До калькулятора зон</a> · <a href="obstacles.html">Перешкоди між антенами</a> · <a href="map.html">Траса на мапі</a> · <a href="reflection.html">Відбиття від Землі</a></p>
+<div class="grid">
+<div class="col">
+  <section class="panel" aria-label="Вхідні дані">
+    <h2>Траса</h2>
+    <label for="D" style="margin-top:0">Відстань між антенами r, км</label><input id="D" type="number" value="0.3" min="0.001" step="any">
+    <label for="f">Частота</label>
+    <div class="row"><input id="f" type="number" value="300" min="0.001" step="any"><select id="u" aria-label="Одиниця частоти"><option value="1">МГц</option><option value="1000">ГГц</option></select></div>
+    <label for="P">Потужність передавача, Вт</label><input id="P" type="number" value="1" min="0" step="any">
+    <label for="pol">Поляризація</label>
+    <select id="pol" class="wide"><option value="h">горизонтальна</option><option value="v">вертикальна</option></select>
+    <h2 class="sub">Передавальна антена</h2>
+    <div id="ant1"></div>
+    <label for="h1">Висота h₁, м</label><input id="h1" type="number" value="20" min="0.01" step="any">
+    <label for="a1">Кут нахилу α₁, ° (плюс — вгору, мінус — до землі)</label>
+    <div class="row"><input id="a1r" type="range" min="-90" max="90" step="0.5" value="0" aria-label="Кут нахилу передавальної антени, повзунок"><input id="a1" class="num" type="number" min="-90" max="90" step="0.1" value="0"></div>
+    <div class="btns"><button type="button" id="aim1">На приймач</button></div>
+    <h2 class="sub">Приймальна антена</h2>
+    <div id="ant2"></div>
+    <label for="h2">Висота h₂, м</label><input id="h2" type="number" value="10" min="0.01" step="any">
+    <label for="a2">Кут нахилу α₂, °</label>
+    <div class="row"><input id="a2r" type="range" min="-90" max="90" step="0.5" value="0" aria-label="Кут нахилу приймальної антени, повзунок"><input id="a2" class="num" type="number" min="-90" max="90" step="0.1" value="0"></div>
+    <div class="btns"><button type="button" id="aim2">На передавач</button></div>
+    <h2 class="sub">Земля</h2>
+    <label for="gt" style="margin-top:0">Тип поверхні</label>
+    <select id="gt" class="wide"><option value="25,0.05">вологий ґрунт</option><option value="4,0.001">сухий ґрунт</option><option value="80,0.02">прісна вода</option><option value="75,4">морська вода</option><option value="1,10000000">ідеальний провідник (метал)</option></select>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+  <section class="panel" aria-label="Формули">
+    <h2>Формули</h2>
+    <p class="note" style="margin:0 0 10px" id="fsel"></p>
+    <div class="fx"><p>Довжина шляху, різниця ходу, запізнення</p><code>Δr = L − r₁, τ = Δr / c</code><small id="s1"></small></div>
+    <div class="fx"><p>Закон відбиття</p><code>φ<sub>пад</sub> = φ<sub>відб</sub>, Δ = 90° − φ</code><small id="s2"></small></div>
+    <div class="fx"><p>Коефіцієнт відбиття</p><code id="s3f"></code><small id="s3"></small></div>
+    <div class="fx"><p>Вплив розмірів грані</p><code>K = (1 + j)/2 · ∫<sub>ν₁</sub><sup>ν₂</sup> e<sup>−jπt²/2</sup> dt<br>ν = s · sin Δ · √( 2L / (λ · l₁ · l₂) )</code><small>s — відстань від точки відбиття до краю грані. Якщо грань більша за першу зону Френеля, K ≈ 1; якщо менша, відбиття слабше</small><small id="s4"></small></div>
+    <div class="fx"><p>Затінення краями перешкод</p><code>S = (1 + j)/2 · ∫<sub>ν</sub><sup>∞</sup> e<sup>−jπt²/2</sup> dt</code><small id="s5"></small></div>
+    <div class="fx"><p>Амплітуда хвилі на приймачі</p><code>A = F₁ · F₂ · |R| · |K| · |S| · r₁ / L</code><small id="s6"></small></div>
+    <div class="fx"><p>Фаза хвилі</p><code>ψ = φ<sub>R</sub> + φ<sub>K</sub> + φ<sub>S</sub> + φ<sub>А</sub> − 360° · Δr / λ</code><small id="s7"></small></div>
+    <div class="fx"><p>Сума всіх хвиль</p><code>E/E₀ = | Σ Aᵢ · e<sup>jψᵢ</sup> |</code><small id="s8"></small></div>
+    <div class="fx"><p>Потужність на вході приймача</p><code>P₂ = P₁G₁G₂ · ( λ / 4πr₁ )² · (E/E₀)²</code><small id="s9"></small></div>
+  </section>
+</div>
+<div class="col">
+  <section class="panel" aria-label="Результат">
+    <div class="bar">
+      <div class="btns"><button type="button" data-add="b">+ Будівля</button><button type="button" data-add="h">+ Пагорб</button><button type="button" data-add="p">+ Щит</button><button type="button" id="clr">Прибрати всі</button></div>
+      <label class="ex">Приклад <select id="ex"><option value="">— вибрати —</option><option value="wall">Стіна за приймачем</option><option value="mid">Низька будівля на трасі</option><option value="hill">Пагорб закриває пряму</option><option value="relay">Обхід будівлі через щит</option><option value="street">Кілька будівель</option></select></label>
+    </div>
+    <div class="fig">
+      <canvas id="cv" role="img" aria-label="Траса з перешкодами та шляхами хвиль"></canvas>
+      <ul class="legend" aria-label="Пояснення до малюнка">
+        <li><i class="sw sw-los"></i><span>Пряма хвиля; пунктиром — коли вона огинає перешкоду</span></li>
+        <li><i class="sw sw-rf"></i><span>Відбита від землі</span></li>
+        <li><i class="sw sw-ob1"></i><span>Відбита від перешкоди</span></li>
+        <li><i class="sw sw-mu"></i><span>Відбита кілька разів</span></li>
+        <li><i class="sw sw-lb"></i><span>Діаграми спрямованості антен</span></li>
+        <li><i class="sw sw-z1"></i><span>Перша зона Френеля прямої хвилі</span></li>
+        <li><i class="sw sw-hd"></i><span>Тягніть, щоб змінити висоту або нахил щита</span></li>
+        <li><i class="sw sw-gr"></i><span>Земля</span></li>
+        <li class="cb" id="cbar" hidden><canvas id="cv5" aria-hidden="true"></canvas><span>Рівень поля, дБ відносно вільного простору на відстані r</span></li>
+      </ul>
+    </div>
+    <div class="show" style="margin-top:8px"><label><input type="checkbox" id="vp" checked> Шляхи хвиль</label><label><input type="checkbox" id="vl" checked> Діаграми спрямованості</label><label><input type="checkbox" id="vd"> Перша зона Френеля</label><label><input type="checkbox" id="vm"> Карта рівня поля</label></div>
+    <div class="res">
+      <div><b id="rE">—</b><span id="rEs"></span></div>
+      <div><b id="rP">—</b><span id="rPs"></span></div>
+      <div><b id="rS">—</b><span id="rSs"></span></div>
+      <div><b id="rT">—</b><span id="rTs"></span></div>
+    </div>
+    <p class="note" id="concl" style="color:var(--ink)"></p>
+    <p class="note" id="warn" style="color:var(--warn)"></p>
+  </section>
+  <section class="panel" aria-label="Перешкоди">
+    <h2>Перешкоди</h2>
+    <div class="scroll"><table class="ob"><thead><tr><th>Перешкода</th><th>Відстань від передавача, м</th><th>Висота, м</th><th>Ширина, м</th><th>Нахил, °</th><th>Матеріал</th><th></th></tr></thead><tbody id="ot"></tbody></table></div>
+    <p class="note" id="oe"></p>
+  </section>
+  <section class="panel" aria-label="Графік залежності">
+    <div class="gh"><h2>Рівень сигналу залежно від</h2><select id="sw" aria-label="Змінна для графіка"><option value="ox">положення вибраної перешкоди</option><option value="oh">висоти вибраної перешкоди</option><option value="oa">нахилу вибраного щита</option><option value="h2">висоти приймальної антени</option><option value="a1">нахилу передавальної антени</option></select><select id="rg" aria-label="Діапазон графіка"><option value="all">увесь діапазон</option><option value="near">поблизу (±3λ)</option></select></div>
+    <canvas id="cv2" role="img" aria-label="Графік рівня сигналу"></canvas>
+    <p class="note">Суцільна лінія — рівень із перешкодами, пунктир — без них (лише пряма хвиля та земля), крапка — поточне положення. Часті зубці на графіку — інтерференція: зсув стіни на λ/4 змінює шлях на λ/2 і перетворює посилення на послаблення.</p>
+  </section>
+  <section class="panel" aria-label="Шляхи хвиль">
+    <h2>Шляхи хвиль</h2>
+    <div class="scroll"><table class="pt"><thead><tr><th>Шлях</th><th>Довжина, м</th><th>Запізнення, нс</th><th>Амплітуда</th><th>Фаза</th><th>Потужність, дБм</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="note">Натисніть на рядок, щоб виділити шлях на малюнку та побачити його розрахунок у формулах.</p>
+  </section>
+  <section class="panel" aria-label="Додавання хвиль">
+    <h2>Додавання хвиль на приймачі</h2>
+    <canvas id="cv3" role="img" aria-label="Векторна діаграма всіх хвиль"></canvas>
+    <p class="note">Стрілки хвиль відкладено одна за одною, від найсильнішої; біла чи темна товста стрілка — сума. Коло — рівень, який був би без перешкод.</p>
+  </section>
+  <section class="panel" aria-label="Діаграми спрямованості">
+    <h2>Діаграми спрямованості антен</h2>
+    <div class="show"><label><input type="checkbox" id="pdb"> Шкала в децибелах (краще видно бічні пелюстки)</label></div>
+    <canvas id="cv4" role="img" aria-label="Діаграми спрямованості обох антен"></canvas>
+    <p class="note">Кути тут справжні. Лінії показують, у яких напрямках від антен ідуть хвилі, а точки на них — F у цьому напрямку. Вибрану хвилю підписано.</p>
+  </section>
+  <section class="panel" aria-label="Що спрощено">
+    <h2>Що спрощено</h2>
+    <p class="note">Розрахунок ведеться у вертикальній площині, що проходить через обидві антени: перешкоди вважаються довгими впоперек траси, а бічні відбиття не враховано. Поверхні гладкі, перешкоди непрозорі й товсті: те, що не відбилося, поглинулося. Масштаби осей різні, тому кути на малюнку розтягнуто.</p>
+    <p class="note">Враховано до двох відбиттів поспіль, а також шлях «земля — перешкода — земля». Огинання вершин рахується методом «гострого краю», для кількох перешкод — методом Дейгоута. Коли точка відбиття переходить через кут між гранями, рівень може стрибнути на 1–2 дБ: це похибка променевої моделі.</p>
+    <p class="note">Параметри будівельних матеріалів — за рекомендацією ITU-R P.2040. Для бетону, цегли й металу вони встановлені від 1 ГГц, на нижчих частотах використано ту саму формулу, тож значення орієнтовні.</p>
+  </section>
+</div>
+</div>
+</main>
+<script>
+const C = 3e8, RAD = Math.PI / 180;
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 2) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString("uk-UA", {maximumFractionDigits: d}).replace("-", "−");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const norm = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return a <= -179.9999 ? 180 : a; };
+const db = v => 20 * Math.log10(Math.max(v, 1e-9));
+
+// ---- комплексні числа [Re, Im] ----
+const cadd = (a, b) => [a[0] + b[0], a[1] + b[1]], csub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const cmul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const cdiv = (a, b) => { const m = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / m, (a[1] * b[0] - a[0] * b[1]) / m]; };
+const csqrt = a => { const m = Math.hypot(a[0], a[1]), p = Math.atan2(a[1], a[0]) / 2, q = Math.sqrt(m); return [q * Math.cos(p), q * Math.sin(p)]; };
+const cabs = a => Math.hypot(a[0], a[1]), carg = a => Math.atan2(a[1], a[0]) / RAD;
+
+// ---- коефіцієнт відбиття Френеля, psi — кут ковзання ----
+function reflection(psi, eps, sig, lam, pol) {
+  const e = [eps, -60 * lam * sig], s = Math.sin(psi), c = Math.cos(psi), q = csqrt([e[0] - c * c, e[1]]);
+  const a = pol === "h" ? [s, 0] : cmul(e, [s, 0]);
+  return cdiv(csub(a, q), cadd(a, q));
+}
+
+// ================= АНТЕНИ =================
+// Кожну антену подано струмами: поле в напрямку r̂ — це сума полів коротких відрізків дроту
+//   E(r̂) = Σ I · (dl − (dl·r̂)·r̂) · e^{jk r̂·r′}
+// Місцеві осі: b — напрям наведення, e — вздовж вібратора (площина E), h — поперек. Розміри — в довжинах хвиль.
+const K2 = 2 * Math.PI;
+
+// --- імпеданси паралельних вібраторів (метод наведених ЕРС), струм синусоїдний, Z відносно максимуму струму ---
+function mutualZ(l1, l2, d) {                                   // l — половина довжини, d — відстань, усе в λ
+  const n = 200, h = 2 * l2 / n; let re = 0, im = 0;
+  for (let i = 0; i <= n; i++) {
+    const z = -l2 + i * h, w = (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * h / 3 * Math.sin(K2 * (l2 - Math.abs(z)));
+    let a = 0, b = 0;
+    for (const [c, z0] of [[1, l1], [1, -l1], [-2 * Math.cos(K2 * l1), 0]]) { const R = Math.hypot(d, z - z0); a += c * Math.cos(K2 * R) / R; b -= c * Math.sin(K2 * R) / R; }
+    re += w * a; im += w * b;
+  }
+  return [-30 * im, 30 * re];                                      // j·30·∫…
+}
+function solve(A, B) {                                            // комплексна система лінійних рівнянь, метод Гауса
+  const n = B.length; A = A.map(r => r.map(c => c.slice())); B = B.map(c => c.slice());
+  for (let i = 0; i < n; i++) {
+    let p = i; for (let k = i + 1; k < n; k++) if (Math.hypot(...A[k][i]) > Math.hypot(...A[p][i])) p = k;
+    [A[i], A[p]] = [A[p], A[i]]; [B[i], B[p]] = [B[p], B[i]];
+    for (let k = i + 1; k < n; k++) { const q = cdiv(A[k][i], A[i][i]); for (let j = i; j < n; j++) A[k][j] = csub(A[k][j], cmul(q, A[i][j])); B[k] = csub(B[k], cmul(q, B[i])); }
+  }
+  for (let i = n - 1; i >= 0; i--) { for (let j = i + 1; j < n; j++) B[i] = csub(B[i], cmul(A[i][j], B[j])); B[i] = cdiv(B[i], A[i][i]); }
+  return B;
+}
+// відрізки вібратора з половиною довжини l у точці b, амплітуда струму I
+function rod(l, b, I, n = 24) {
+  const out = [], h = 2 * l / n;
+  for (let i = 0; i < n; i++) { const z = -l + (i + .5) * h, s = Math.sin(K2 * (l - Math.abs(z))) * h; out.push({r: [b, z, 0], d: [0, 1, 0], I: [I[0] * s, I[1] * s]}); }
+  return out;
+}
+const WIRE = 0.0025;                                              // радіус дроту, λ
+function zMatrix(L, x) { return L.map((a, i) => L.map((b, j) => mutualZ(a, b, i === j ? WIRE : Math.abs(x[i] - x[j])))); }
+function yagiGeo(N) {
+  const L = [0.241, 0.232], x = [0, 0.2];                         // рефлектор, активний вібратор
+  for (let i = 2; i < N; i++) { L.push(0.2175 - 0.0022 * Math.min(i - 2, 6)); x.push(x[i - 1] + (i === 2 ? 0.17 : Math.min(0.2 + 0.03 * (i - 2), 0.32))); }
+  return {L, x};
+}
+function yagi(N) {
+  const {L, x} = yagiGeo(N), I = solve(zMatrix(L, x), L.map((_, i) => [i === 1 ? 1 : 0, 0])), c = (x[0] + x[N - 1]) / 2;
+  return L.flatMap((l, i) => rod(l, x[i] - c, I[i]));
+}
+function lpdaGeo(N) {                                                // τ = 0,9; σ = 0,16; живлення з боку коротких, лінія схрещена
+  const tau = 0.9, sg = 0.16, L = [], x = [];
+  for (let i = 0; i < N; i++) { L.push(0.3 * tau ** i); x.push(i ? x[i - 1] + 4 * sg * L[i - 1] : 0); }
+  return {L, x};
+}
+function lpda(N) {
+  const {L, x} = lpdaGeo(N);
+  const s = L.map(l => Math.sin(K2 * l)), Z = zMatrix(L, x).map((r, i) => r.map((z, j) => [z[0] / s[i] / s[j], z[1] / s[i] / s[j]]));
+  const Y0 = 1 / 100, Y = L.map(() => L.map(() => [0, 0]));
+  for (let i = 0; i < N - 1; i++) { const a = K2 * (x[i + 1] - x[i]), c = -Y0 / Math.tan(a), q = -Y0 / Math.sin(a); Y[i][i][1] += c; Y[i + 1][i + 1][1] += c; Y[i][i + 1][1] += q; Y[i + 1][i][1] += q; }
+  Y[0][0][0] += Y0;                                               // узгоджене навантаження в кінці лінії
+  const A = L.map((_, i) => L.map((_, j) => { let q = [i === j ? 1 : 0, 0]; for (let k = 0; k < N; k++) q = cadd(q, cmul(Y[i][k], Z[k][j])); return q; }));
+  const I = solve(A, L.map((_, i) => [i === N - 1 ? 1 : 0, 0])), c = x[N - 1] / 2;
+  return L.flatMap((l, i) => rod(l, x[i] - c, [I[i][0] / s[i], I[i][1] / s[i]]));
+}
+function helix(N) {                                               // осьовий режим: виток C = λ, крок 0,22λ
+  const S = 0.22, a = 1 / K2, L0 = Math.hypot(1, S), n = Math.round(N * 24), out = [];
+  const p = L0 / (S + (2 * N + 1) / (2 * N));                     // уповільнення хвилі (умова Хансена — Вудьярда)
+  for (let i = 0; i < n; i++) {
+    const t = (i + .5) / 24, f = K2 * t, ph = -K2 * L0 * t / p, h = L0 / 24;
+    out.push({r: [S * (t - N / 2), a * Math.cos(f), a * Math.sin(f)], d: [S / L0, -Math.sin(f) / L0, Math.cos(f) / L0], I: [h * Math.cos(ph), h * Math.sin(ph)]});
+  }
+  return out;
+}
+function quad() {                                                 // квадратна рамка зі стороною λ/4, I(s) = I₀·cos(ks)
+  const out = [], q = 0.25, n = 16, h = q / n, D = [[1, 0], [0, 1], [-1, 0], [0, -1]]; let p = [-q / 2, -q / 2];
+  for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) {
+    const s = k * q + (i + .5) * h - q / 2; out.push({r: [0, p[0] + D[k][0] * h / 2, p[1] + D[k][1] * h / 2], d: [0, D[k][0], D[k][1]], I: [h * Math.cos(K2 * s), 0]});
+    p = [p[0] + D[k][0] * h, p[1] + D[k][1] * h];
+  }
+  return out;
+}
+function smallLoop() { const out = [], n = 24, a = 0.02; for (let i = 0; i < n; i++) { const f = K2 * (i + .5) / n; out.push({r: [a * Math.cos(f), a * Math.sin(f), 0], d: [-Math.sin(f), Math.cos(f), 0], I: [1, 0]}); } return out; }
+function whip(h) { const n = Math.max(24, Math.ceil(h * 40)), s = h / n, out = []; for (let i = 0; i < n; i++) { const z = (i + .5) * s; out.push({r: [0, z - h / 2, 0], d: [0, 1, 0], I: [s * Math.sin(K2 * (h - z)), 0]}); } return out; }
+
+const sinc = x => Math.abs(x) < 1e-6 ? 1 : Math.sin(x) / x;
+const cosAp = x => { const q = 1 - (2 * x / Math.PI) ** 2; return Math.abs(q) < 1e-5 ? Math.PI / 4 : Math.cos(x) / q; };
+function dishF(u) { const n = 2 * Math.ceil(20 + Math.abs(u) / 2), h = 1 / n; let s = 0, m = 0; for (let i = 0; i <= n; i++) { const x = Math.sin(Math.PI / 2 * i * h), c = Math.cos(Math.PI / 2 * i * h), w = (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * c ** 4; s += w * Math.cos(u * x); m += w; } return s / m; }
+
+const len = q => { const v = q * (1 + 1e-9); return v >= 1 ? fmt(v) + " м" : v >= 0.01 ? fmt(v * 100, 1) + " см" : fmt(v * 1000, 1) + " мм"; };   // v у метрах
+// d — розміри антени для робочої довжини хвилі l, м
+const ANT = {
+  simple: {ff: ['F = 2<sup>−2(δ/θ)²</sup>', 'F = 2<sup>−2(δ/θ)²</sup>'], n: "Одна пелюстка (спрощена)", p: "Ширина променя θ, ° (за рівнем −3 дБ)", v: 30, min: 1, max: 360, step: "any"},
+  dipole: {ff: ['F = cos(90° · sin δ) / cos δ', 'F = 1 (коло)'], n: "Симетричний вібратор (півхвильовий)", w: () => rod(0.25, 0, [1, 0]), t: "Резонансна довжина: вхідний опір активний, близько 73 Ом.",
+    d: (v, l) => `2l = 0,95 · λ/2 = 0,95 · ${fmt(l, 4)} / 2 = ${len(0.475 * l)}, кожне плече ${len(0.2375 * l)}`},
+  whip: {ff: ['F = cos δ · | ∫<sub>0</sub><sup>h</sup> sin k(h − z) · e<sup>jkz·sin δ</sup> dz |, h = λ/4', 'F = 1 (коло)'], n: "Несиметричний вібратор (чвертьхвильовий)", w: () => whip(0.25), t: "Штир із противагами, піднятий на щоглу. Випромінювання самих противаг не враховано.",
+    d: (v, l) => `h = 0,95 · λ/4 = 0,95 · ${fmt(l, 4)} / 4 = ${len(0.2375 * l)}`},
+  folded: {d: (v, l) => `2l = 0,95 · λ/2 = 0,95 · ${fmt(l, 4)} / 2 = ${len(0.475 * l)}`, ff: ['F = cos(90° · sin δ) / cos δ', 'F = 1 (коло)'], n: "Петльовий вібратор", w: () => rod(0.25, 0, [1, 0]), t: "Діаграма така сама, як у півхвильового вібратора; відрізняється вхідний опір: 4 · 73 = 292 Ом."},
+  loop: {d: (v, l) => `периметр 0,126 · λ = 0,126 · ${fmt(l, 4)} = ${len(0.126 * l)}, діаметр ${len(0.04 * l)}`, ff: ['F = 1 (коло)', 'F = | cos δ |'], n: "Рамкова мала (периметр ≪ λ)", w: smallLoop, t: "Площина рамки проходить через напрям наведення; нуль — перпендикулярно до рамки."},
+  quad: {d: (v, l) => `сторона λ/4 = ${fmt(l, 4)} / 4 = ${len(l / 4)}, периметр ${len(l)}`, ff: ['F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |', 'F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |'], n: "Рамкова з периметром λ (квадрат)", w: quad, t: "Випромінює перпендикулярно до рамки, в обидва боки однаково."},
+  yagi: {d: (v, l) => { const g = yagiGeo(v), n = v - 1; return `рефлектор 0,482 · λ = ${len(0.482 * l)}, активний вібратор 0,464 · λ = ${len(0.464 * l)}, директори від ${fmt(2 * g.L[2], 3)} · λ = ${len(2 * g.L[2] * l)}${v > 3 ? ` до ${fmt(2 * g.L[n], 3)} · λ = ${len(2 * g.L[n] * l)}` : ""}, довжина антени ${len(g.x[n] * l)}`; }, ff: ['F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |', 'F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |'], n: "Уда–Ягі (хвильовий канал)", p: "Кількість елементів", v: 6, min: 3, max: 15, step: 1, int: 1, w: yagi, t: "Рефлектор, активний вібратор і директори."},
+  lpda: {d: (v, l) => { const g = lpdaGeo(v), n = v - 1; return `вібратори від 0,6 · λ = ${len(0.6 * l)} до ${fmt(2 * g.L[n], 3)} · λ = ${len(2 * g.L[n] * l)}, кожен наступний коротший у 0,9 раза, довжина антени ${len(g.x[n] * l)}`; }, ff: ['F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |', 'F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |'], n: "Логоперіодична", p: "Кількість вібраторів", v: 10, min: 6, max: 14, step: 1, int: 1, w: lpda, t: "Працює група вібраторів, довжина яких близька до λ/2."},
+  helix: {d: (v, l) => `діаметр витка λ/π = ${fmt(l, 4)} / 3,14 = ${len(l / Math.PI)}, крок 0,22 · λ = ${len(0.22 * l)}, довжина ${len(0.22 * v * l)}`, ff: ['F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |', 'F = | Σ Iₙ · e<sup>jk(r̂·rₙ)</sup> |'], n: "Спіральна (осьовий режим)", p: "Кількість витків", v: 8, min: 3, max: 15, step: 1, int: 1, w: helix, t: "Поляризація кругова. У парі з лінійною антеною втрачається 3 дБ."},
+  horn: {d: (v, l) => `сторона розкриву ${fmt(v)} · λ = ${fmt(v)} · ${fmt(l, 4)} = ${len(v * l)}`, ff: ['F = | sin u / u | · (1 + cos δ)/2, u = πa · sin δ / λ', 'F = | cos u / (1 − (2u/π)²) | · (1 + cos δ)/2, u = πa · sin δ / λ'], n: "Рупорна", p: "Сторона розкриву, у λ", v: 3, min: 1, max: 10, step: 0.5, t: "Квадратний розкрив: рівномірне поле в площині E, косинусне в площині H.",
+    f: (u, e, h, v) => sinc(Math.PI * v * e) * cosAp(Math.PI * v * h) * (1 + u) / 2},
+  dish: {d: (v, l) => `діаметр ${fmt(v)} · λ = ${fmt(v)} · ${fmt(l, 4)} = ${len(v * l)}`, ff: ['F = | 8J₂(u) / u² | · (1 + cos δ)/2, u = πd · sin δ / λ', 'F = | 8J₂(u) / u² | · (1 + cos δ)/2, u = πd · sin δ / λ'], n: "Параболічна (дзеркальна)", p: "Діаметр дзеркала, у λ", v: 10, min: 3, max: 60, step: 1, t: "Поле спадає до краю дзеркала, тому бічні пелюстки низькі.",
+    f: (u, e, h, v) => dishF(Math.PI * v * Math.hypot(e, h)) * (1 + u) / 2, axial: 1},
+};
+const GROUPS = [["Проста модель", ["simple"]], ["Вібраторні", ["dipole", "whip", "folded"]], ["Рамкові", ["loop", "quad"]], ["Багатоелементні та біжучої хвилі", ["yagi", "lpda", "helix"]], ["Апертурні", ["horn", "dish"]]];
+
+function fieldAt(seg, u) {                                        // комплексний вектор E у напрямку u = [b, e, h]
+  const E = [0, 0, 0, 0, 0, 0];
+  for (const s of seg) {
+    const ph = K2 * (u[0] * s.r[0] + u[1] * s.r[1] + u[2] * s.r[2]), c = Math.cos(ph), q = Math.sin(ph);
+    const a = s.I[0] * c - s.I[1] * q, b = s.I[0] * q + s.I[1] * c;
+    for (let i = 0; i < 3; i++) { E[2 * i] += a * s.d[i]; E[2 * i + 1] += b * s.d[i]; }
+  }
+  const pr = E[0] * u[0] + E[2] * u[1] + E[4] * u[2], pi = E[1] * u[0] + E[3] * u[1] + E[5] * u[2];
+  for (let i = 0; i < 3; i++) { E[2 * i] -= pr * u[i]; E[2 * i + 1] -= pi * u[i]; }
+  return E;
+}
+const antCache = {};
+// таблиця діаграми у вертикальній площині: складові v (у площині) та h (поперек), δ від −180° до 180°
+function antenna(type, val, pol) {
+  const key = type + "|" + val + "|" + pol; if (antCache[key]) return antCache[key];
+  const A = ANT[type], fine = type === "dish" || type === "horn" ? 0.05 : type === "simple" ? Math.min(0.25, val / 40) : 0.25, n = Math.round(360 / fine), st = 360 / n;
+  const T = [0, 1, 2, 3].map(() => new Float64Array(n + 1)); let G = 1, mx = 0;
+  if (type === "simple") {
+    const N = 4000, top = Math.min(180, 4 * val), h = top / N * RAD, g = d => Math.pow(2, -4 * (d / val) ** 2); let s = 0;
+    for (let i = 0; i < N; i++) { const d = (i + .5) * top / N; s += g(d) * Math.sin(d * RAD) * h; }
+    G = 2 / s; mx = 1; const k = pol === "v" ? 0 : 2;
+    for (let i = 0; i <= n; i++) T[k][i] = Math.sqrt(Math.max(g(-180 + i * st), 0.1 / G));
+  } else {
+    const seg = A.w ? A.w(val) : null, pw = u => { if (!seg) return A.f(u[0], u[1], u[2], val) ** 2; const E = fieldAt(seg, u); return E.reduce((q, x) => q + x * x, 0); };
+    let s = 0; const nt = seg ? 72 : A.axial ? 6000 : 720, nf = seg ? 48 : A.axial ? 1 : 180;
+    for (let i = 0; i < nt; i++) { const t = Math.PI * (i + .5) / nt; let q = 0; for (let j = 0; j < nf; j++) { const f = K2 * (j + .5) / nf / (seg ? 1 : 4), P = pw([Math.cos(t), Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f)]); q += P; if (P > mx) mx = P; } s += q / nf * Math.sin(t) * Math.PI / nt; }
+    for (let i = 0; i <= n; i++) {
+      const d = (-180 + i * st) * RAD, c = Math.cos(d), q = Math.sin(d), u = pol === "v" ? [c, q, 0] : [c, 0, q];
+      if (!seg) { T[pol === "v" ? 0 : 2][i] = A.f(u[0], u[1], u[2], val); mx = Math.max(mx, T[pol === "v" ? 0 : 2][i] ** 2); continue; }
+      const E = fieldAt(seg, u), a = pol === "v" ? 2 : 4, b = pol === "v" ? 4 : 2, sg = pol === "v" ? -1 : 1;   // поворот навколо осі b на 90°
+      T[0][i] = -q * E[0] + c * E[a]; T[1][i] = -q * E[1] + c * E[a + 1]; T[2][i] = sg * E[b]; T[3][i] = sg * E[b + 1];
+      mx = Math.max(mx, T[0][i] ** 2 + T[1][i] ** 2 + T[2][i] ** 2 + T[3][i] ** 2);
+    }
+    G = 2 * mx / s; const k = 1 / Math.sqrt(mx); T.forEach(a => { for (let i = 0; i <= n; i++) a[i] *= k; });
+  }
+  const at = d => { d = ((d + 180) % 360 + 360) % 360 / st; const i = Math.min(n - 1, Math.floor(d)), t = d - i; return T.map(a => a[i] + (a[i + 1] - a[i]) * t); };
+  const F = d => Math.hypot(...at(d));
+  // ширина променя та найбільша з інших пелюсток
+  const m = new Float64Array(n); let ip = 0; for (let i = 0; i < n; i++) { m[i] = Math.hypot(T[0][i], T[1][i], T[2][i], T[3][i]); }
+  const i0 = n / 2; for (let j = 0; j < n; j++) { const i = (i0 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) + n) % n; if (m[i] > m[ip] * 1.0005 || j === 0) ip = i; }
+  const M = m[ip], W = i => m[((i % n) + n) % n]; let bw = null, sl = null, r = 0, l = 0;
+  while (r < n && W(ip + r) > M * Math.SQRT1_2) r++; while (l < n && W(ip - l) > M * Math.SQRT1_2) l++;
+  if (r < n && (r + l) * st < 175) {
+    bw = (r + l - 1) * st; while (W(ip + r + 1) <= W(ip + r) && r < n) r++; while (W(ip - l - 1) <= W(ip - l) && l < n) l++;
+    for (let i = ip + r; i <= ip - l + n; i++) if (W(i) > 1e-4 * M && Math.abs((i - ip) * st - 180) > 30 && W(i) >= W(i - 1) && W(i) >= W(i + 1) && W(i) > (sl || 0)) sl = W(i);
+  }
+  let back = 0; for (let d = -30; d <= 30; d += st) back = Math.max(back, W(ip + Math.round((180 + d) / st)));
+  return antCache[key] = {type, val, pol, G, at, F, st, bw, sl: sl ? 20 * Math.log10(sl / M) : null, back: 20 * Math.log10(Math.max(back / M, 1e-3)), peak: -180 + ip * st, M};
+}
+
+// ================= СПІЛЬНІ ЕЛЕМЕНТИ СТОРІНОК =================
+const dBm = w => 10 * Math.log10(Math.max(w, 1e-30) * 1000);
+function power(w) {
+  for (const [k, n] of [[1, "Вт"], [1e-3, "мВт"], [1e-6, "мкВт"], [1e-9, "нВт"], [1e-12, "пВт"]]) if (w >= k) return fmt(w / k) + " " + n;
+  return fmt(w / 1e-15, 3) + " фВт";
+}
+function setup(cv) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.font = "12px system-ui, sans-serif"; g.lineJoin = "round";
+  return {g, W, H};
+}
+function label(g, t, x, y, al = "left", c = "--ink") {
+  g.textAlign = al; g.lineWidth = 4; g.strokeStyle = css("--panel"); g.strokeText(t, x, y); g.fillStyle = css(c); g.fillText(t, x, y);
+}
+const antName = a => a.type === "yagi" ? ANT.yagi.n : ANT[a.type].n[0].toLowerCase() + ANT[a.type].n.slice(1);
+// поля вибору антени; i = 1 (передавальна) або 2 (приймальна)
+function antennaUI(i, type, val, onChange) {
+  const box = $("ant" + i), mem = {};
+  box.innerHTML = `<label for="t${i}">Тип антени</label><select id="t${i}" class="wide">${GROUPS.map(q => `<optgroup label="${q[0]}">${q[1].map(k => `<option value="${k}">${ANT[k].n}</option>`).join("")}</optgroup>`).join("")}</select>
+    <div id="wb${i}"><label for="w${i}" id="wl${i}"></label><input id="w${i}" type="number"></div><p class="ai dm" id="td${i}"></p><p class="ai" id="ti${i}"></p>`;
+  const set = (k, v) => {
+    const A = ANT[k], w = $("w" + i); $("wb" + i).hidden = !A.p; if (!A.p) return;
+    $("wl" + i).textContent = A.p; w.min = A.min; w.max = A.max; w.step = A.int ? 1 : "any"; w.value = v ?? mem[k] ?? A.v;
+  };
+  $("t" + i).value = type; set(type, val);
+  $("t" + i).addEventListener("change", e => { set(e.target.value); onChange(); });
+  $("w" + i).addEventListener("input", () => { mem[$("t" + i).value] = $("w" + i).value; onChange(); });
+}
+// зчитує антену; повертає об'єкт антени або рядок з помилкою
+function readAntenna(i, pol, lam) {
+  const k = $("t" + i).value, A = ANT[k]; let v = 0;
+  if (A.p) { v = parseFloat($("w" + i).value); if (A.int) v = Math.round(v); if (!(v >= A.min && v <= A.max)) return `${A.n}: значення має бути від ${fmt(A.min)} до ${fmt(A.max)}.`; }
+  const a = antenna(k, v, pol);
+  $("td" + i).textContent = A.d ? "Розміри для λ = " + fmt(lam, 4) + " м: " + A.d(v, lam) + "." : "";
+  $("ti" + i).textContent = `КСД ${fmt(10 * Math.log10(a.G), 1)} дБі. ` + (a.bw === null ? "У вертикальній площині випромінює майже однаково в усі боки. "
+    : `Ширина променя ${fmt(a.bw, 1)}°, бічні пелюстки ${a.sl === null ? "відсутні" : fmt(a.sl, 1) + " дБ"}, назад ${a.back <= -59 ? "менше −60" : fmt(a.back, 1)} дБ. `)
+    + (Math.abs(a.peak) > 5 && a.bw !== null ? `Максимум під кутом ±${fmt(Math.abs(a.peak), 0)}° до осі. ` : "") + (A.t || "");
+  return a;
+}
+// напрям у місцевих кутах антени: δ = кут місця − нахил
+const dot2 = (u, w, Rv, Rh) => {                                  // добуток полів двох антен за обома поляризаціями
+  let v = cmul([u[0], u[1]], [w[0], w[1]]), h = cmul([u[2], u[3]], [-w[2], -w[3]]);
+  if (Rv) { v = cmul(v, Rv); h = cmul(h, Rh); } return cadd(v, h);
+};
+// пелюстка на малюнку траси: напрям у масштабі осей, довжина Lp пропорційна F
+function drawLobe(g, px, py, sx, sy, tilt, ant, side, Lp, line) {
+  g.beginPath();
+  for (let d = -180; d <= 180; d += ant.st > 0.2 ? 0.25 : 0.1) {
+    const an = (tilt + d) * RAD, dx = side * Math.cos(an) * sx, dy = -Math.sin(an) * sy, q = Math.hypot(dx, dy) || 1, F = ant.F(d);
+    g.lineTo(px + dx / q * Lp * F, py + dy / q * Lp * F);
+  }
+  g.closePath(); if (!line) { g.fillStyle = css("--lobe"); g.fill(); } g.strokeStyle = css("--lobeline"); g.lineWidth = 2; g.stroke();
+}
+// полярна діаграма; rays = [[кут місця, F, колір, підпис], …]
+function drawPolar(g, cx, cy, Rr, name, tilt, ant, side, rays, dB) {
+  const rho = F => dB ? Math.max(0, 1 + db(F) / 40) : F, pt = (e, r) => [cx + side * Math.cos(e * RAD) * r, cy - Math.sin(e * RAD) * r];
+  g.lineWidth = 1; g.strokeStyle = css("--line");
+  for (let e = 0; e < 180; e += 30) { const a = pt(e, Rr), b = pt(e + 180, Rr); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+  (dB ? [1, 0.75, 0.5, 0.25] : [1, 0.5]).forEach(q => { g.beginPath(); g.arc(cx, cy, Rr * q, 0, 7); g.stroke(); });
+  g.strokeStyle = css("--muted"); g.setLineDash([4, 4]); g.beginPath(); g.arc(cx, cy, Rr * rho(Math.SQRT1_2), 0, 7); g.stroke(); g.setLineDash([]);
+  g.fillStyle = css("--muted"); g.textAlign = "center";
+  [-90, -60, -30, 0, 30, 60, 90].forEach(e => { const q = pt(e, Rr + 16); g.fillText((e > 0 ? "+" : "") + fmt(e, 0) + "°", q[0], q[1] + 4); });
+  g.beginPath(); for (let d = -180; d <= 180; d += Math.max(ant.st, 0.1)) g.lineTo(...pt(tilt + d, Rr * rho(ant.F(d))));
+  g.closePath(); g.fillStyle = css("--lobe"); g.fill(); g.strokeStyle = css("--lobeline"); g.lineWidth = 2; g.stroke();
+  g.setLineDash([6, 5]); g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(...pt(tilt, Rr)); g.stroke(); g.setLineDash([]);
+  rays.forEach(q => {
+    g.strokeStyle = css(q[2]); g.lineWidth = q[3] ? 2.4 : 1.6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(...pt(q[0], Rr)); g.stroke();
+    g.beginPath(); g.arc(...pt(q[0], Rr * rho(q[1])), q[3] ? 5 : 3.5, 0, 7); g.fillStyle = css("--panel"); g.fill(); g.lineWidth = 2.6; g.stroke();
+  });
+  if (dB) { g.font = "10px system-ui, sans-serif"; [["−10", .75], ["−20", .5], ["−30", .25]].forEach(q => label(g, q[0], cx - side * 3, cy - Rr * q[1] + 3, side > 0 ? "right" : "left", "--muted")); g.font = "12px system-ui, sans-serif"; }
+  rays.filter(q => q[3]).forEach((q, i) => label(g, q[3] + " = " + fmt(q[1], 3), cx - side * (Rr + 8), cy + Rr - 14 + i * 18, side > 0 ? "right" : "left", q[2]));
+  g.font = "600 13px system-ui, sans-serif"; label(g, name, cx, cy - Rr - 30, "center"); g.font = "12px system-ui, sans-serif";
+}
+
+// ================= ПРОМЕНЕВА МОДЕЛЬ У ВЕРТИКАЛЬНІЙ ПЛОЩИНІ =================
+// Матеріали: ε та σ; для будівельних — ITU-R P.2040, f у ГГц
+const MAT = {
+  concrete: {n: "бетон", c: "#8f9aa3", f: f => [5.24, 0.0462 * f ** 0.7822]}, brick: {n: "цегла", c: "#b9694f", f: f => [3.91, 0.0238 * f ** 0.16]},
+  glass: {n: "скло", c: "#5fa8c4", f: f => [6.31, 0.0036 * f ** 1.3394]}, wood: {n: "дерево", c: "#a9824f", f: f => [1.99, 0.0047 * f ** 1.0718]},
+  metal: {n: "метал", c: "#9aa7c7", f: () => [1, 1e7]}, wet: {n: "вологий ґрунт", c: "#6f8f4a", f: () => [25, 0.05]}, dry: {n: "сухий ґрунт", c: "#b0a05a", f: () => [4, 0.001]},
+};
+// інтеграли Френеля: таблиця до |ν| = 12, далі асимптотика
+const FT = (() => { const N = 6000, h = 12 / N, c = new Float64Array(N + 1), s = new Float64Array(N + 1); for (let i = 1; i <= N; i++) for (let k = 0; k < 4; k++) { const t = (i - 1 + (k + .5) / 4) * h, a = Math.PI * t * t / 2; c[i] += Math.cos(a) * h / 4; s[i] += Math.sin(a) * h / 4; if (k === 3) { c[i] += c[i - 1]; s[i] += s[i - 1]; } } return {N, h, c, s}; })();
+function fresnelCS(v) {
+  const a = Math.abs(v), q = v < 0 ? -1 : 1; if (a === Infinity) return [q * .5, q * .5];
+  if (a >= 12) { const t = Math.PI * a * a / 2; return [q * (.5 + Math.sin(t) / (Math.PI * a)), q * (.5 - Math.cos(t) / (Math.PI * a))]; }
+  const u = a / FT.h, i = Math.min(FT.N - 1, Math.floor(u)), t = u - i; return [q * (FT.c[i] + (FT.c[i + 1] - FT.c[i]) * t), q * (FT.s[i] + (FT.s[i + 1] - FT.s[i]) * t)];
+}
+// (1 + j)/2 · ∫ e^{−jπt²/2} dt від v0 до v1: яка частка поля проходить крізь (або відбивається від) смуги [v0; v1]
+function strip(v0, v1) { const p = fresnelCS(v0), q = fresnelCS(v1), a = q[0] - p[0], b = q[1] - p[1]; return [(a + b) / 2, (a - b) / 2]; }
+
+const sub2 = (a, b) => [a[0] - b[0], a[1] - b[1]], dotp = (a, b) => a[0] * b[0] + a[1] * b[1], angOf = v => Math.atan2(v[1], v[0]) / RAD;
+function corners(o) {                                             // вершини перешкоди
+  if (o.k === "b") return [[o.x - o.w / 2, 0], [o.x - o.w / 2, o.h], [o.x + o.w / 2, o.h], [o.x + o.w / 2, 0]];
+  if (o.k === "h") return [[o.x - o.w / 2, 0], [o.x, o.h], [o.x + o.w / 2, 0]];
+  const c = Math.cos(o.a * RAD) * o.w / 2, s = Math.sin(o.a * RAD) * o.w / 2; return [[o.x - c, o.h - s], [o.x + c, o.h + s]];
+}
+const FN = {b: ["ліва стіна", "дах", "права стіна"], h: ["лівий схил", "правий схил"], p: ["верхній бік", "нижній бік"]}, ON = {b: "Будівля", h: "Пагорб", p: "Щит"};
+const inside = (o, q) => o.k === "b" ? Math.abs(q[0] - o.x) <= o.w / 2 && q[1] <= o.h : o.k === "h" ? q[1] <= o.h * (1 - Math.abs(q[0] - o.x) / (o.w / 2)) : false;
+
+// сцена: грані, дзеркальні зображення передавача для всіх послідовностей відбиттів
+function build(p) {
+  const F = [{p0: [0, 0], t: [1, 0], n: [0, 1], ob: -1, name: "земля", e: [p.eps, p.sig]}], fg = C / p.lam / 1e9;
+  p.obs.forEach((o, i) => {
+    const c = corners(o), e = MAT[o.m].f(fg), add = (a, b, s, name) => { const d = sub2(b, a), L = Math.hypot(...d); if (L < 1e-9) return; const t = [d[0] / L, d[1] / L]; F.push({p0: a, t, L, n: [-t[1] * s, t[0] * s], ob: i, name: `${ON[o.k]} ${i + 1}, ${name}`, e}); };
+    if (o.k === "p") { add(c[0], c[1], 1, FN.p[0]); add(c[0], c[1], -1, FN.p[1]); } else for (let k = 0; k < c.length - 1; k++) add(c[k], c[k + 1], 1, FN[o.k][k]);
+  });
+  // ділянки землі під перешкодами не відбивають
+  const base = p.obs.filter(o => o.k !== "p").map(o => [o.x - o.w / 2, o.x + o.w / 2]).sort((a, b) => a[0] - b[0]), gaps = [];
+  base.forEach(b => { const l = gaps[gaps.length - 1]; if (l && b[0] <= l[1]) l[1] = Math.max(l[1], b[1]); else gaps.push(b.slice()); });
+  F[0].gaps = gaps;
+  const S = [0, p.h1], side = (f, q) => dotp(sub2(q, f.p0), f.n), mir = (f, q) => { const d = 2 * side(f, q); return [q[0] - d * f.n[0], q[1] - d * f.n[1]]; };
+  const seqs = [{f: [], im: [S]}], far = F.map(f => f);
+  F.forEach(a => { if (side(a, S) <= 1e-9) return; const A = mir(a, S); seqs.push({f: [a], im: [S, A]});
+    F.forEach(b => { if (b === a || b.ob === a.ob || side(b, A) <= 1e-9) return; const B = mir(b, A); seqs.push({f: [a, b], im: [S, A, B]});
+      if (a.ob === -1 && side(a, B) > 1e-9) seqs.push({f: [a, b, a], im: [S, A, B, mir(a, B)]}); }); });
+  return {F, seqs, side, obs: p.obs.map((o, i) => ({o, i, c: corners(o)})), lam: p.lam, S};
+}
+// затінення краями (метод Дейгоута): e — краї [відстань уздовж шляху, висота над променем]
+function knives(e, a, b, lam, info) {
+  if (!e.length) return [1, 0];
+  const nu = q => (q[1] - a[1] - (b[1] - a[1]) * (q[0] - a[0]) / (b[0] - a[0])) * Math.sqrt(2 * (b[0] - a[0]) / (lam * (q[0] - a[0]) * (b[0] - q[0])));
+  const v = e.map(nu); let m = 0; v.forEach((x, i) => { if (x > v[m]) m = i; });
+  if (info) { info.nu = v[m]; info.tip = e[m][2]; }
+  if (v[m] <= 0) return v.reduce((z, x) => x < -12 ? z : cmul(z, strip(x, Infinity)), [1, 0]);
+  const M = e[m], l = e.filter(q => q[0] < M[0] - 1e-9), r = e.filter(q => q[0] > M[0] + 1e-9);
+  return cmul(strip(v[m], Infinity), cmul(knives(l, a, M, lam), knives(r, M, b, lam)));
+}
+function legShadow(W, A, B, s0, L, ea, eb, info) {
+  const d = sub2(B, A), len = Math.hypot(...d); if (len < 1e-9) return [1, 0];
+  const u = [d[0] / len, d[1] / len], n = u[0] >= 0 ? [-u[1], u[0]] : [u[1], -u[0]], edges = []; let z = [1, 0];
+  for (const q of W.obs) {
+    if (q.i === ea || q.i === eb) continue;
+    const steep = Math.abs(u[0]) < 0.2;
+    if (q.o.k === "p" || steep) {                                 // скінченна перешкода: хвиля проходить з обох боків
+      let lo = [Infinity, 0], hi = [-Infinity, 0]; for (const c of q.c) { const r = sub2(c, A), h = dotp(r, n), s = dotp(r, u); if (h < lo[0]) lo = [h, s]; if (h > hi[0]) hi = [h, s]; }
+      const sc = lo[0] < 0 && hi[0] > 0 ? lo[1] + (hi[1] - lo[1]) * lo[0] / (lo[0] - hi[0]) : Math.abs(lo[0]) < Math.abs(hi[0]) ? lo[1] : hi[1]; 
+      if (sc <= 1e-6 || sc >= len - 1e-6) continue;
+      const s = s0 + sc, w = Math.sqrt(2 * L / (W.lam * s * (L - s))), h = strip(lo[0] * w, hi[0] * w); z = cmul(z, [1 - h[0], -h[1]]);
+    } else {
+      let best = null; for (const c of q.c) { const r = sub2(c, A), s = r[0] / u[0]; if (s < 0 || s >= len || s0 + s < 1e-6 || L - s0 - s < 1e-6) continue; const h = (r[1] - s * u[1]) * Math.abs(u[0]), v = h * Math.sqrt(L / ((s0 + s) * (L - s0 - s))); if (!best || v > best[3]) best = [s0 + s, h, c, v]; }
+      if (best) edges.push(best);
+    }
+  }
+  return edges.length ? cmul(z, knives(edges, [0, 0], [L, 0], W.lam, info)) : z;
+}
+// усі шляхи від передавача до точки R
+function trace(W, R, min = 0.003) {
+  const out = [], lam = W.lam;
+  for (const q of W.seqs) {
+    const k = q.f.length, im = q.im[k], L = Math.hypot(R[0] - im[0], R[1] - im[1]); if (L < 1e-6) continue;
+    const pts = new Array(k + 2); pts[0] = W.S; pts[k + 1] = R; let ok = true;
+    for (let i = k; i >= 1 && ok; i--) {
+      const f = q.f[i - 1], a = W.side(f, q.im[i]), b = W.side(f, pts[i + 1]); if (b <= 1e-9 || a >= 0) { ok = false; break; }
+      const t = -a / (b - a), I = q.im[i], T = pts[i + 1]; pts[i] = [I[0] + (T[0] - I[0]) * t, I[1] + (T[1] - I[1]) * t];
+      if (i < k && W.side(q.f[i], pts[i]) <= 1e-9) ok = false;
+    }
+    if (!ok) continue;
+    let z = [1, 0], Rv = [1, 0], Rh = [1, 0], s = 0; const psi = [], Ks = [], info = k ? null : {}; 
+    const seg = []; for (let i = 0; i <= k; i++) { const d = sub2(pts[i + 1], pts[i]), l = Math.hypot(...d); seg.push([d, l]); }
+    for (let i = 0; i < k; i++) {
+      const f = q.f[i], [d, l] = seg[i]; s += l; const sg = Math.min(1, Math.abs(dotp(d, f.n)) / Math.max(l, 1e-9)), d2 = L - s; if (l < 1e-9 || d2 < 1e-9) { ok = false; break; }
+      const w = sg * Math.sqrt(2 * L / (lam * s * d2)), sp = dotp(sub2(pts[i + 1], f.p0), f.t); let K;
+      if (f.ob === -1) { K = [1, 0]; for (const g of f.gaps) { const h = strip((g[0] - sp) * w, (g[1] - sp) * w); K = [K[0] - h[0], K[1] - h[1]]; } } else K = strip(-sp * w, (f.L - sp) * w);
+      z = cmul(z, K); if (cabs(z) < min) { ok = false; break; } Ks.push(K); psi.push(Math.asin(sg));
+    }
+    if (!ok) continue;
+    let sh = [1, 0]; s = 0;
+    for (let i = 0; i <= k; i++) { if (W.obs.length) sh = cmul(sh, legShadow(W, pts[i], pts[i + 1], s, L, i ? q.f[i - 1].ob : -2, i < k ? q.f[i].ob : -2, info)); s += seg[i][1]; }
+    z = cmul(z, sh); if (k && cabs(z) < min) continue;
+    q.f.forEach((f, i) => { Rv = cmul(Rv, reflection(psi[i], f.e[0], f.e[1], lam, "v")); Rh = cmul(Rh, reflection(psi[i], f.e[0], f.e[1], lam, "h")); });
+    out.push({f: q.f, pts, L, z, Ks, sh, psi, Rv, Rh, e1: angOf(seg[0][0]), e2: angOf(seg[k][0]), info});
+  }
+  return out;
+}
+// поле на приймачі; амплітуди відносно вільного простору з наведеними антенами
+function solveScene(p, W) {
+  W = W || build(p); const R = [p.D, p.h2], r1 = Math.hypot(p.D, p.h2 - p.h1);
+  if (p.obs.some(o => inside(o, W.S) || inside(o, R))) return null;
+  const paths = trace(W, R); let sum = [0, 0]; const zd = dot2(p.A1.at(angOf([p.D, p.h2 - p.h1]) - p.a1), p.A2.at(-angOf([p.D, p.h2 - p.h1]) - p.a2)), ref = cabs(zd) > 1e-9 ? carg(zd) : 0;
+  for (const q of paths) {
+    const u = p.A1.at(q.e1 - p.a1), w = p.A2.at(-q.e2 - p.a2), a = dot2(u, w, q.Rv, q.Rh), t = -K2 * ((q.L - r1) / p.lam % 1), g = r1 / q.L;
+    q.F1 = Math.hypot(...u); q.F2 = Math.hypot(...w); q.pat = a; const z = cmul(cmul(a, q.z), [g * Math.cos(t), g * Math.sin(t)]);
+    q.v = z; q.A = cabs(z); q.ph = norm(carg(z) - ref); sum = cadd(sum, z);
+  }
+  return {paths, E: cabs(sum), r1, ph: norm(carg(sum) - ref), P0: p.P * p.A1.G * p.A2.G * (p.lam / (4 * Math.PI * r1)) ** 2};
+}
+
+
+// ================= СТОРІНКА =================
+let P = null, W0 = null, M = null, M0 = null, view = null, sel = 0, pick = null, rows = [];
+let obs = [];
+const deg = (v, d = 1) => fmt(v, d) + "°", COL = q => !q.f.length ? "--dir" : q.f.length > 1 ? "--mul" : q.f[0].ob < 0 ? "--ref" : "--obs";
+const pname = q => { const s = !q.f.length ? "Пряма" : q.f.map(f => f.name).join(" → "); return s[0].toUpperCase() + s.slice(1); };
+const EX = {
+  wall: (D, h) => [{k: "b", x: 1.1 * D + 10, w: 20, h: 1.6 * h, m: "concrete"}],
+  mid: (D, h, a, b) => [{k: "b", x: 0.5 * D, w: 0.12 * D, h: 0.6 * (a + b) / 2, m: "concrete"}],
+  hill: (D, h, a, b) => [{k: "h", x: 0.5 * D, w: 0.35 * D, h: 1.15 * (a + b) / 2, m: "wet"}],
+  relay: (D, h, a, b) => { const z = 2.6 * h, t = (Math.atan2(z - a, D / 2) - Math.atan2(z - b, D / 2)) / RAD / 2; return [{k: "b", x: 0.5 * D, w: 20, h: 1.4 * h, m: "concrete"}, {k: "p", x: 0.5 * D, w: 0.25 * D, h: z, a: t, m: "metal"}]; },
+  street: (D, h) => [{k: "b", x: 0.22 * D, w: 0.08 * D, h: 0.4 * h, m: "brick"}, {k: "b", x: 0.6 * D, w: 0.1 * D, h: 0.35 * h, m: "concrete"}, {k: "b", x: 1.12 * D, w: 0.06 * D, h: 1.5 * h, m: "glass"}],
+};
+function read() {
+  const g = id => parseFloat($(id).value), [eps, sig] = $("gt").value.split(",").map(Number);
+  const p = {D: g("D") * 1000, lam: C / (g("f") * g("u") * 1e6), P: g("P"), pol: $("pol").value, h1: g("h1"), h2: g("h2"), a1: g("a1"), a2: g("a2"), eps, sig, obs};
+  if (!(p.D > 0) || !(p.lam > 0 && isFinite(p.lam))) return "Вкажіть відстань і частоту, більші за нуль.";
+  if (!(p.h1 > 0 && p.h2 > 0)) return "Висоти антен мають бути більшими за нуль.";
+  if (!(p.P > 0)) return "Вкажіть потужність, більшу за нуль.";
+  if (!(Math.abs(p.a1) <= 90 && Math.abs(p.a2) <= 90)) return "Кут нахилу має бути від −90° до 90°.";
+  p.A1 = readAntenna(1, p.pol, p.lam); p.A2 = readAntenna(2, p.pol, p.lam);
+  if (typeof p.A1 === "string") return p.A1; if (typeof p.A2 === "string") return p.A2;
+  return p;
+}
+
+function update() {
+  const p = read(); if (typeof p === "string") { $("err").textContent = p; return; }
+  P = p; W0 = build(p); M = solveScene(p, W0); M0 = solveScene({...p, obs: []});
+  $("err").textContent = ""; mapStart();
+  if (!M) {
+    $("err").textContent = $("concl").textContent = "Антена опинилася всередині перешкоди. Посуньте перешкоду або підніміть антену.";
+    ["rE", "rP", "rS", "rT"].forEach(k => $(k).textContent = "—"); ["rEs", "rPs", "rSs", "rTs", "warn"].forEach(k => $(k).textContent = ""); $("tb").innerHTML = ""; rows = []; draw(); draw2(); draw3(); draw4(); return;
+  }
+  const P2 = M.P0 * M.E ** 2, d = db(M.E) - db(M0.E), dir = M.paths.find(q => !q.f.length), refl = M.paths.filter(q => q.f.some(f => f.ob >= 0));
+  rows = M.paths.slice().sort((a, b) => b.A - a.A).filter((q, i) => i === 0 || q.A > 0.01 * Math.max(M.E, 0.05)).slice(0, 14);
+  $("rE").textContent = fmt(Math.abs(d), 1) + " дБ"; $("rEs").textContent = !obs.length ? "перешкод ще немає" : Math.abs(d) < 0.05 ? "перешкоди не змінюють сигнал" : d > 0 ? "перешкоди посилюють сигнал" : "перешкоди послаблюють сигнал";
+  $("rP").textContent = fmt(dBm(P2), 1); $("rPs").textContent = "потужність на приймачі, дБм (" + power(P2) + "); без перешкод " + fmt(dBm(M0.P0 * M0.E ** 2), 1);
+  const ds = dir ? -db(cabs(dir.sh)) : 180; $("rS").textContent = fmt(Math.max(0, Math.min(ds, 99)), 1) + " дБ"; $("rSs").textContent = "втрати прямої хвилі через затінення";
+  const b = refl.slice().sort((x, y) => y.A - x.A)[0]; $("rT").textContent = b ? fmt(b.A, 2) : "0"; $("rTs").textContent = b ? "амплітуда найсильнішого відбиття: " + pname(b).toLowerCase() : "відбиттів від перешкод, що доходять до приймача, немає";
+  let c = ""; const nu = dir && dir.info.nu;
+  if (!obs.length) c = "Додайте перешкоду кнопкою над малюнком або виберіть готовий приклад.";
+  else {
+    c = nu > 0 ? "Перешкода закриває пряму видимість, сигнал приходить через огинання вершини та відбиття. " : nu > -Math.SQRT2 ? "Пряма видимість є, але перешкода заходить у першу зону Френеля. " : "Пряма хвиля проходить вільно. ";
+    if (!b || b.A < 0.02 * Math.max(M.E, 1e-6)) c += "Відбиття від перешкод майже не потрапляють на приймач: кути не ті або антени не спрямовані в той бік.";
+    else { const rel = Math.abs(norm(b.ph - norm(carg(csub(M.paths.reduce((s, q) => cadd(s, q.v), [0, 0]), b.v)) - (M.paths[0] ? carg(M.paths[0].v) - M.paths[0].ph : 0)))); c += `Найсильніше відбиття (${pname(b).toLowerCase()}) приходить ${rel < 60 ? "майже у фазі з рештою хвиль і посилює їх" : rel > 120 ? "майже в протифазі до решти хвиль і гасить їх" : "зі зсувом фази близько " + fmt(rel, 0) + "° до решти хвиль"}.`; }
+  }
+  $("concl").textContent = c;
+  const w = [], rpv = 4.12 * (Math.sqrt(p.h1) + Math.sqrt(p.h2));
+  if (p.D / 1000 > 0.2 * rpv) w.push(`Траса довша за 0,2 · r_пр.в. = ${fmt(0.2 * rpv, 1)} км, кривизна Землі вже помітна, а тут її не враховано.`);
+  if (Math.min(p.h1, p.h2, ...obs.map(o => o.k === "p" ? o.w : o.h)) < p.lam) w.push(`Антена або перешкода менша за довжину хвилі (${fmt(p.lam)} м): променева модель тут неточна.`);
+  $("warn").textContent = w.join(" ");
+  if (!rows.some(q => pname(q) === pick)) pick = pname(b && rows.includes(b) ? b : rows[0]);
+  $("tb").innerHTML = rows.map(q => { const n = pname(q); return `<tr tabindex="0" data-n="${n}" class="${n === pick ? "on" : ""}"><td><i class="ln" style="background:var(${COL(q)})"></i>${n}</td><td>${fmt(q.L)}</td><td>${fmt((q.L - M.r1) / C * 1e9, 1)}</td><td>${fmt(q.A, 3)}</td><td>${deg(q.ph, 0)}</td><td>${fmt(dBm(M.P0 * q.A ** 2), 1)}</td></tr>`; }).join("")
+    + `<tr><td><b>Сума</b></td><td></td><td></td><td><b>${fmt(M.E, 3)}</b></td><td>${deg(M.ph, 0)}</td><td><b>${fmt(dBm(P2), 1)}</b></td></tr>`;
+  formulas(); draw(); draw2(); draw3(); draw4();
+}
+
+function formulas() {
+  const p = P, q = rows.find(r => pname(r) === pick); if (!q) return; const dr = q.L - M.r1, n = q.f.length;
+  $("fsel").textContent = "Числа підставлено для шляху: " + pname(q).toLowerCase() + ".";
+  $("s1").textContent = `r₁ = √(${fmt(p.D)}² + (${fmt(p.h1)} − ${fmt(p.h2)})²) = ${fmt(M.r1)} м; Δr = ${fmt(q.L)} − ${fmt(M.r1)} = ${fmt(dr, 3)} м = ${fmt(dr / p.lam, 2)} λ; τ = ${fmt(dr, 3)} / 3·10⁸ = ${fmt(dr / C * 1e9, 2)} нс`;
+  $("s2").textContent = n ? q.f.map((f, i) => `${f.name}: точка (${fmt(q.pts[i + 1][0], 1)}; ${fmt(q.pts[i + 1][1], 1)}) м, Δ = ${deg(q.psi[i] / RAD)}, φ = ${deg(90 - q.psi[i] / RAD)}`).join("; ") : "Пряма хвиля не відбивається.";
+  const circ = p.A1.type === "helix" || p.A2.type === "helix", v = p.pol === "v";
+  $("s3f").textContent = v ? "R = (ε̇ · sin Δ − √(ε̇ − cos²Δ)) / (ε̇ · sin Δ + √(ε̇ − cos²Δ))" : "R = (sin Δ − √(ε̇ − cos²Δ)) / (sin Δ + √(ε̇ − cos²Δ))";
+  const R0 = v ? q.Rv : q.Rh, un = dot2(p.A1.at(q.e1 - p.a1), p.A2.at(-q.e2 - p.a2)), R = circ && cabs(un) > 1e-6 ? cdiv(q.pat, un) : R0;
+  $("s3").textContent = n ? "ε̇ = εr − j·60·λ·σ. " + q.f.map((f, i) => { const r = reflection(q.psi[i], f.e[0], f.e[1], p.lam, p.pol); return `${f.name}: ε̇ = ${fmt(f.e[0])} − j${fmt(60 * p.lam * f.e[1], 2)}, |R| = ${fmt(cabs(r), 3)}, φ = ${deg(carg(r), 0)}`; }).join("; ") + (circ ? `. Для кругової поляризації разом |R| = ${fmt(cabs(R), 3)}` : "") : "Для прямої хвилі R = 1.";
+  const K = q.Ks.reduce((a, b) => cmul(a, b), [1, 0]), x = q.F1 * q.F2 > 1e-9 ? cabs(un) / q.F1 / q.F2 : 1;
+  $("s4").textContent = n ? "|K| = " + q.Ks.map(k => fmt(cabs(k), 3)).join(" · ") + (n > 1 ? " = " + fmt(cabs(K), 3) : "") : "Для прямої хвилі K = 1.";
+  $("s5").textContent = (q.info && q.info.nu !== undefined ? `Найвищий край: ν = ${fmt(q.info.nu, 2)}. ` : "") + `|S| = ${fmt(cabs(q.sh), 3)}, тобто ${fmt(-db(cabs(q.sh)), 1)} дБ втрат`;
+  $("s6").textContent = `A = ${fmt(q.F1, 3)} · ${fmt(q.F2, 3)}${x < 0.995 ? " · " + fmt(x, 3) + " (незбіг поляризацій)" : ""} · ${fmt(n ? cabs(R) : 1, 3)} · ${fmt(cabs(K), 3)} · ${fmt(cabs(q.sh), 3)} · ${fmt(M.r1, 1)} / ${fmt(q.L, 1)} = ${fmt(q.A, 3)}`;
+  const a = [n ? norm(carg(R)) : 0, norm(carg(K)), norm(carg(q.sh))], tr = 360 * dr / p.lam, pa = norm(q.ph - a[0] - a[1] - a[2] + tr);
+  $("s7").textContent = `ψ = ${[...a, pa].map((t, i) => (i ? (t < -0.05 ? " − " : " + ") + deg(Math.abs(t)) : deg(t))).join("")} − ${deg(tr)} → ${deg(q.ph)}`;
+  $("s8").textContent = rows.slice(0, 5).map(r => `${fmt(r.A, 3)}∠${deg(r.ph, 0)}`).join(" + ") + (M.paths.length > 5 ? " + …" : "") + ` = ${fmt(M.E, 3)}, або ${fmt(db(M.E), 1)} дБ`;
+  $("s9").textContent = `P₂ = ${fmt(p.P)} · ${fmt(p.A1.G, 1)} · ${fmt(p.A2.G, 1)} · (${fmt(p.lam, 4)} / (4π · ${fmt(M.r1, 1)}))² · ${fmt(M.E, 3)}² = ${power(M.P0 * M.E ** 2)}`;
+}
+
+// ---- малюнок ----
+let frozen = null;
+function extent() {
+  const {D, h1, h2} = P; let x0 = -0.14 * D, x1 = 1.28 * D, top = Math.max(h1, h2) * 1.5;
+  obs.forEach(o => { const w = o.k === "p" ? Math.abs(Math.cos(o.a * RAD)) * o.w / 2 : o.w / 2, z = o.k === "p" ? o.h + Math.abs(Math.sin(o.a * RAD)) * o.w / 2 : o.h; x0 = Math.min(x0, o.x - w - 0.03 * D); x1 = Math.max(x1, o.x + w + 0.03 * D); top = Math.max(top, z * 1.18); });
+  return {x0, x1, top};
+}
+function draw() {
+  if (!P) return; const p = P, {g, W, H} = setup($("cv")), {D, h1, h2, lam} = p, {x0, x1, top} = frozen || extent();
+  const pad = {l: 40, r: 10, t: 14, b: 30}, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw, Y = y => H - pad.b - y / top * ph, sx = pw / (x1 - x0), sy = ph / top;
+  view = {X, Y, sx, sy, x0, x1, top, pad, pw, ph, ix: q => x0 + (q - pad.l) / sx, iy: q => (H - pad.b - q) / sy};
+  const mapOn = $("vm").checked && MAP.cv; if (mapOn) { const a = MAP.ext; g.imageSmoothingEnabled = true; g.save(); g.beginPath(); g.rect(pad.l, pad.t, pw, ph); g.clip(); g.drawImage(MAP.cv, X(a.x0), Y(a.top), (a.x1 - a.x0) * sx, a.top * sy); g.restore(); }
+  g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = top * i / 4; g.strokeStyle = css("--line"); g.beginPath(); g.moveTo(pad.l, Y(y)); g.lineTo(W - pad.r, Y(y)); g.stroke();
+    g.fillStyle = css("--muted"); g.textAlign = "right"; g.fillText(fmt(y, top < 8 ? 1 : 0), pad.l - 6, Y(y) + 4);
+    g.textAlign = "center"; g.fillText(fmt(D * i / 4, D < 20 ? 1 : 0) + (i === 4 ? " м" : ""), X(D * i / 4), H - 6);
+  }
+  g.save(); g.beginPath(); g.rect(pad.l, pad.t, pw, ph + 3); g.clip();
+  if ($("vd").checked) {
+    const L = Math.hypot(D, h2 - h1), a = L / 2 + lam / 4, b = Math.sqrt(a * a - L * L / 4), c = D / L, s = (h2 - h1) / L; g.beginPath();
+    for (let i = 0; i <= 180; i++) { const t = K2 * i / 180, u = a * Math.cos(t), v = b * Math.sin(t); g.lineTo(X(D / 2 + u * c - v * s), Y((h1 + h2) / 2 + u * s + v * c)); }
+    g.fillStyle = css("--dz"); g.fill(); g.strokeStyle = css("--dir"); g.lineWidth = 1.4; g.stroke();
+  }
+  if ($("vl").checked) { drawLobe(g, X(0), Y(h1), sx, sy, p.a1, p.A1, 1, pw * 0.2, mapOn); drawLobe(g, X(D), Y(h2), sx, sy, p.a2, p.A2, -1, pw * 0.16, mapOn); }
+  obs.forEach((o, i) => {
+    const c = corners(o), col = MAT[o.m].c; g.beginPath(); c.forEach((q, j) => g[j ? "lineTo" : "moveTo"](X(q[0]), Y(q[1])));
+    if (o.k === "p") { g.lineCap = "round"; g.strokeStyle = i === sel ? css("--ink") : css("--panel"); g.lineWidth = 10; g.stroke(); g.strokeStyle = col; g.lineWidth = 6; g.stroke(); g.lineCap = "butt"; }
+    else { g.closePath(); g.fillStyle = col; g.globalAlpha = 0.82; g.fill(); g.globalAlpha = 1; g.strokeStyle = i === sel ? css("--ink") : col; g.lineWidth = i === sel ? 2.4 : 1.2; g.stroke(); }
+  });
+  // шляхи
+  if ($("vp").checked && M) {
+    const mx = Math.max(...rows.map(q => q.A), 1e-9);
+    rows.slice().reverse().forEach(q => {
+      const on = pname(q) === pick, blocked = !q.f.length && q.info.nu > 0; if (!on && q.A < (mapOn ? 0.1 : 0.03) * mx) return;
+      let pts = q.pts; if (blocked) pts = [pts[0], q.info.tip, pts[1]];
+      g.globalAlpha = on ? 1 : mapOn ? 0.85 : 0.4 + 0.6 * Math.min(1, q.A / mx); g.strokeStyle = css(COL(q)); g.setLineDash(blocked ? [8, 5] : q.f.length > 1 ? [4, 4] : []);
+      const lw = on ? 4 : 1.2 + 1.8 * q.A / mx; g.beginPath(); pts.forEach((c, j) => g[j ? "lineTo" : "moveTo"](X(c[0]), Y(c[1])));
+      if (mapOn) { g.strokeStyle = "#0d1418"; g.lineWidth = lw + 3; g.stroke(); g.strokeStyle = css(COL(q)); } g.lineWidth = lw; g.stroke(); g.setLineDash([]);
+      if (on) q.pts.slice(1, -1).forEach((c, i) => { g.fillStyle = css(COL(q)); g.beginPath(); g.arc(X(c[0]), Y(c[1]), 5, 0, 7); g.fill(); });
+    }); g.globalAlpha = 1;
+  }
+  g.restore();
+  g.strokeStyle = css("--ground"); g.lineWidth = 4; g.beginPath(); g.moveTo(pad.l, Y(0)); g.lineTo(W - pad.r, Y(0)); g.stroke();
+  g.strokeStyle = css("--ink"); g.lineWidth = 3; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(0), Y(h1)); g.moveTo(X(D), Y(0)); g.lineTo(X(D), Y(h2)); g.stroke();
+  g.fillStyle = css("--ink"); [[0, h1], [D, h2]].forEach(q => { g.beginPath(); g.arc(X(q[0]), Y(q[1]), 4.5, 0, 7); g.fill(); });
+  label(g, "Пер.", X(0) - 8, Y(h1) - 10, "right"); label(g, "Пр.", X(D) + 8, Y(h2) - 10, "left");
+  obs.forEach((o, i) => {
+    label(g, ON[o.k] + " " + (i + 1), X(o.x), o.k === "p" ? Y(o.h) - 14 : Y(o.h) - (i === sel ? 14 : 8), "center"); if (i !== sel) return;
+    const q = handle(o); g.fillStyle = css("--panel"); g.strokeStyle = css("--ink"); g.lineWidth = 2.5; g.beginPath(); g.arc(X(q[0]), Y(q[1]), 6, 0, 7); g.fill(); g.stroke();
+  });
+}
+const handle = o => o.k === "p" ? corners(o)[1] : [o.x, o.h];
+
+// ---- карта рівня поля ----
+const MAP = {cv: null, ext: null, id: 0}, RAMP = [[-40, 8, 6, 45], [-26, 70, 18, 115], [-15, 150, 35, 110], [-6, 212, 72, 66], [1, 245, 135, 35], [8, 250, 200, 65], [16, 252, 253, 200]];
+function ramp(v) { v = Math.max(-40, Math.min(16, v)); let i = 1; while (i < RAMP.length - 1 && v > RAMP[i][0]) i++; const a = RAMP[i - 1], b = RAMP[i], t = (v - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * t); }
+let mapT = 0;
+function mapStart() {
+  const id = ++MAP.id; clearTimeout(mapT); $("cbar").hidden = !$("vm").checked; if (!$("vm").checked) { MAP.cv = null; return; }
+  colorbar();
+  mapT = setTimeout(() => {
+    const p = P, W = W0, ext = extent(), nx = 210, nz = 110, c = document.createElement("canvas"); c.width = nx; c.height = nz; const g = c.getContext("2d"), im = g.createImageData(nx, nz), r1 = Math.hypot(p.D, p.h2 - p.h1); let row = 0;
+    const fine = (ext.x1 - ext.x0) / nx < p.lam / 6;
+    (function step() {
+      if (id !== MAP.id) return; const t0 = performance.now();
+      while (row < nz && performance.now() - t0 < 24) {
+        const z = ext.top * (nz - row - .5) / nz;
+        for (let i = 0; i < nx; i++) {
+          const x = ext.x0 + (ext.x1 - ext.x0) * (i + .5) / nx, k = 4 * (row * nx + i), q = [x, z]; if (p.obs.some(o => inside(o, q))) continue;
+          const s = [[0, 0], [0, 0], [0, 0], [0, 0]];             // складові v та h окремо для хвиль уперед і назад
+          for (const w of trace(W, q, 0.01)) { const u = p.A1.at(w.e1 - p.a1), t = -K2 * (w.L / p.lam % 1), e = cmul(w.z, [Math.cos(t) * r1 / w.L, Math.sin(t) * r1 / w.L]), b = fine || Math.abs(w.e2) < 90 ? 0 : 2; s[b] = cadd(s[b], cmul(cmul([u[0], u[1]], w.Rv), e)); s[b + 1] = cadd(s[b + 1], cmul(cmul([u[2], u[3]], w.Rh), e)); }
+          const c3 = ramp(10 * Math.log10(s.reduce((a, b) => a + b[0] ** 2 + b[1] ** 2, 1e-9))); im.data[k] = c3[0]; im.data[k + 1] = c3[1]; im.data[k + 2] = c3[2]; im.data[k + 3] = 215;
+        }
+        row++;
+      }
+      g.putImageData(im, 0, 0); if (row === nz || row % 20 < 6) { MAP.cv = c; MAP.ext = ext; draw(); } if (row < nz) requestAnimationFrame(step);
+    })();
+  }, 160);
+}
+function colorbar() { const {g, W, H} = setup($("cv5")); for (let i = 0; i < W; i++) { const c = ramp(-40 + 56 * i / W); g.fillStyle = `rgb(${c.map(Math.round)})`; g.fillRect(i, 0, 1.5, 12); } g.fillStyle = css("--muted"); [[-40, "left"], [-20, "center"], [0, "center"], [16, "right"]].forEach(q => { g.textAlign = q[1]; g.fillText(fmt(q[0], 0), (q[0] + 40) / 56 * W, H - 2); }); }
+
+// ---- графік ----
+function draw2() {
+  if (!P) return; const {g, W, H} = setup($("cv2")), k = $("sw").value, o = obs[sel], near = $("rg").value === "near", p = P;
+  const msg = k[0] === "o" && !o ? "Додайте й виберіть перешкоду" : k === "oa" && o.k !== "p" ? "Нахил мають лише щити: виберіть щит" : ""; if (msg) { g.fillStyle = css("--muted"); g.textAlign = "center"; g.fillText(msg, W / 2, H / 2); return; }
+  const e = extent(), cur = {ox: o && o.x, oh: o && o.h, oa: o && o.a, h2: p.h2, a1: p.a1}[k], ang = k === "oa" || k === "a1"; let a, b;
+  if (ang) { a = near ? Math.max(-90, cur - 10) : -90; b = near ? Math.min(90, cur + 10) : 90; }
+  else if (near) { a = cur - 3 * p.lam; b = cur + 3 * p.lam; if (k !== "ox") a = Math.max(a, 0.01); }
+  else if (k === "ox") { a = Math.min(-0.14 * p.D, cur); b = Math.max(1.28 * p.D, cur); } else { a = 0.02 * Math.max(cur, 1); b = Math.max(2 * cur, e.top); }
+  const N = obs.length > 4 ? 360 : 600, out = [], pt = v => ({...p, ...(k === "h2" || k === "a1" ? {[k]: v} : {}), obs: k[0] === "o" ? obs.map((q, i) => i === sel ? {...q, [{ox: "x", oh: "h", oa: "a"}[k]]: v} : q) : obs});
+  const keep = k === "a1" || k === "h2" ? null : db(M0.E), W1 = k === "a1" || k === "h2" ? build(p) : null, W2 = W1 && build({...p, obs: []});
+  for (let i = 0; i <= N; i++) { const v = a + (b - a) * i / N, q = pt(v), r = solveScene(q, W1); out.push([v, r ? db(r.E) : null, keep ?? db(solveScene({...q, obs: []}, W2).E)]); }
+  const vals = out.flatMap(q => [q[1], q[2]]).filter(v => v !== null), cy = M ? db(M.E) : null; if (cy !== null) vals.push(cy);
+  let hi = Math.ceil((Math.max(...vals) + 1) / 5) * 5, lo = Math.max(hi - 60, Math.floor((Math.min(...vals) - 1) / 5) * 5); if (hi - lo < 15) lo = hi - 15;
+  const pad = {l: 44, r: 14, t: 10, b: 40}, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b, X = v => pad.l + (v - a) / (b - a) * pw, Y = v => pad.t + (hi - Math.max(lo, v)) / (hi - lo) * ph, st = [5, 10, 15, 20].find(q => (hi - lo) / q <= 6);
+  g.lineWidth = 1; for (let v = hi; v >= lo; v -= st) { g.strokeStyle = css("--line"); g.beginPath(); g.moveTo(pad.l, Y(v)); g.lineTo(W - pad.r, Y(v)); g.stroke(); g.fillStyle = css("--muted"); g.textAlign = "right"; g.fillText(fmt(v, 0), pad.l - 6, Y(v) + 4); }
+  const dg = b - a < 2 ? 2 : b - a < 30 ? 1 : 0; for (let i = 0; i <= 4; i++) { const v = a + (b - a) * i / 4; g.textAlign = i === 4 ? "right" : i ? "center" : "left"; g.fillText(fmt(v, dg), X(v), H - 22); }
+  const nm = o ? ON[o.k] + " " + (sel + 1) : ""; g.textAlign = "center"; g.fillText({ox: nm + ": відстань від передавача, м", oh: nm + ": висота, м", oa: nm + ": нахил, °", h2: "висота h₂, м", a1: "кут нахилу α₁, °"}[k] + "; рівень, дБ", pad.l + pw / 2, H - 5);
+  const ln = (i, c, w, dash) => { g.strokeStyle = css(c); g.lineWidth = w; g.setLineDash(dash); g.beginPath(); let up = true; out.forEach(q => { if (q[i] === null) { up = true; return; } g[up ? "moveTo" : "lineTo"](X(q[0]), Y(q[i])); up = false; }); g.stroke(); g.setLineDash([]); };
+  if (k === "ox") [0, p.D].forEach((x, i) => { if (x < a || x > b) return; g.strokeStyle = css("--muted"); g.lineWidth = 1; g.setLineDash([2, 4]); g.beginPath(); g.moveTo(X(x), pad.t); g.lineTo(X(x), pad.t + ph); g.stroke(); g.setLineDash([]); label(g, i ? "Пр." : "Пер.", X(x) + 4, pad.t + 12, "left", "--muted"); });
+  ln(2, "--muted", 1.5, [6, 4]); ln(1, "--accent", 1.8, []);
+  if (cy !== null) { g.fillStyle = css("--warn"); g.beginPath(); g.arc(X(cur), Y(cy), 5.5, 0, 7); g.fill(); }
+}
+
+// ---- векторна діаграма ----
+function draw3() {
+  if (!P) return; const {g, W, H} = setup($("cv3")); if (!M) return;
+  const sum = M.paths.reduce((s, q) => cadd(s, q.v), [0, 0]), rot = M.ph - carg(sum), cs = Math.cos(rot * RAD), sn = Math.sin(rot * RAD), list = rows.slice(0, 9); let c = [0, 0]; const pts = [[0, 0]];
+  list.forEach(q => { c = cadd(c, cmul(q.v, [cs, sn])); pts.push(c); }); const T = cmul(sum, [cs, sn]), R0 = M0.E;
+  const xs = [...pts.map(q => q[0]), T[0], -R0, R0], ys = [...pts.map(q => q[1]), T[1], -R0, R0], xa = Math.min(...xs), xb = Math.max(...xs), ya = Math.min(...ys), yb = Math.max(...ys);
+  const off = W > 560 ? 260 : 0, top = off ? 14 : 18 * Math.min(list.length, 9) + 26, k = Math.min((W - off - 40) / (xb - xa), (H - top - 14) / (yb - ya)), ox = off + (W - off) / 2 - k * (xa + xb) / 2, oy = top + (H - top - 14) / 2 + k * (ya + yb) / 2, Q = q => [ox + k * q[0], oy - k * q[1]];
+  g.strokeStyle = css("--muted"); g.setLineDash([4, 4]); g.beginPath(); g.arc(ox, oy, k * R0, 0, 7); g.stroke(); g.setLineDash([]);
+  const arrow = (a, b, col, w) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1.5) return; const t = Math.atan2(b[1] - a[1], b[0] - a[0]), s = Math.min(11, L * .5); g.strokeStyle = g.fillStyle = css(col); g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.lineTo(b[0] - s * .7 * Math.cos(t), b[1] - s * .7 * Math.sin(t)); g.stroke(); g.beginPath(); g.moveTo(...b); g.lineTo(b[0] - s * Math.cos(t - .4), b[1] - s * Math.sin(t - .4)); g.lineTo(b[0] - s * Math.cos(t + .4), b[1] - s * Math.sin(t + .4)); g.closePath(); g.fill(); };
+  arrow(Q([0, 0]), Q(T), "--ink", 4.5); list.forEach((q, i) => arrow(Q(pts[i]), Q(pts[i + 1]), COL(q), pname(q) === pick ? 4 : 2.4));
+  [...list.map(q => [COL(q), (pname(q).length > 32 ? pname(q).slice(0, 31) + "…" : pname(q)) + " " + fmt(q.A, 2)]), ["--ink", "Сума " + fmt(M.E, 2)]].forEach((q, i) => { g.fillStyle = css(q[0]); g.fillRect(6, 12 + i * 18, 14, 4); label(g, q[1], 26, 18 + i * 18); });
+}
+function draw4() {
+  if (!P) return; const p = P, {g, W, H} = setup($("cv4")), st = W < 560, cw = st ? W : W / 2, ch = st ? H / 2 : H, Rr = Math.min(cw / 2 - 40, ch / 2 - 40), cy = ch / 2 + 12, dB = $("pdb").checked, L = rows.slice(0, 8).reverse();
+  const f = q => pname(q) === pick;
+  drawPolar(g, cw / 2, cy, Rr, "Передавальна: " + antName(p.A1), p.a1, p.A1, 1, L.map(q => [q.e1, q.F1, COL(q), f(q) ? "F₁" : ""]), dB);
+  drawPolar(g, st ? cw / 2 : cw * 1.5, st ? cy + ch : cy, Rr, "Приймальна: " + antName(p.A2), p.a2, p.A2, -1, L.map(q => [-q.e2, q.F2, COL(q), f(q) ? "F₂" : ""]), dB);
+}
+
+// ---- таблиця перешкод ----
+function table() {
+  $("ot").innerHTML = obs.map((o, i) => `<tr data-i="${i}" class="${i === sel ? "on" : ""}"><td>${ON[o.k]} ${i + 1}</td>` + [["x", ""], ["h", o.k === "p" ? "висота центра" : ""], ["w", ""]].map(q => `<td><input type="number" step="any" data-k="${q[0]}" aria-label="${{x: "Відстань", h: "Висота", w: "Ширина"}[q[0]]}, ${ON[o.k]} ${i + 1}"></td>`).join("")
+    + `<td>${o.k === "p" ? `<input type="number" step="any" min="-90" max="90" data-k="a" aria-label="Нахил, Щит ${i + 1}">` : "—"}</td><td><select data-k="m" aria-label="Матеріал, ${ON[o.k]} ${i + 1}">${Object.entries(MAT).map(q => `<option value="${q[0]}">${q[1].n}</option>`).join("")}</select></td><td><button type="button" data-del="${i}" aria-label="Прибрати, ${ON[o.k]} ${i + 1}">✕</button></td></tr>`).join("");
+  $("oe").textContent = obs.length ? "Вибрана перешкода виділена рядком і контуром на малюнку: для неї будується графік нижче. Для щита «висота» — це висота його центра, а «ширина» — довжина." : "Перешкод немає. Додайте їх кнопками над малюнком.";
+  values();
+}
+function values(skip) { document.querySelectorAll("#ot tr").forEach(r => { const o = obs[+r.dataset.i]; r.classList.toggle("on", +r.dataset.i === sel); r.querySelectorAll("[data-k]").forEach(e => { if (e === skip) return; const v = o[e.dataset.k]; e.value = typeof v === "number" ? +v.toFixed(2) : v; }); }); }
+$("ot").addEventListener("input", e => {
+  const k = e.target.dataset.k, r = e.target.closest("tr"); if (!k) return; sel = +r.dataset.i; const o = obs[sel];
+  if (k === "m") o.m = e.target.value; else { const v = parseFloat(e.target.value); if (!isFinite(v) || (k === "a" ? Math.abs(v) > 90 : k !== "x" && v <= 0)) { $("err").textContent = "Розміри перешкоди мають бути більшими за нуль, нахил — від −90° до 90°."; return; } o[k] = v; }
+  values(e.target); queue();
+});
+$("ot").addEventListener("click", e => { const d = e.target.dataset.del, r = e.target.closest("tr"); if (d !== undefined) { obs.splice(+d, 1); sel = Math.max(0, Math.min(sel, obs.length - 1)); table(); update(); } else if (r && +r.dataset.i !== sel) { sel = +r.dataset.i; values(); draw(); draw2(); } });
+const choose = e => { const r = e.target.closest("tr[data-n]"); if (!r) return; pick = r.dataset.n; $("tb").querySelectorAll("tr").forEach(q => q.classList.toggle("on", q.dataset.n === pick)); formulas(); draw(); draw3(); draw4(); };
+$("tb").addEventListener("click", choose); $("tb").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(e); } });
+document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => {
+  if (!P || obs.length >= 8) { $("err").textContent = "Можна поставити не більше 8 перешкод."; return; } const k = b.dataset.add, D = P.D, m = Math.max(P.h1, P.h2), x = [0.5, 0.3, 0.7, 1.12, 0.4, 0.6, 0.2, 0.8][obs.length] * D;
+  obs.push(k === "b" ? {k, x, w: 0.07 * D, h: 0.5 * m, m: "concrete"} : k === "h" ? {k, x, w: 0.25 * D, h: 0.5 * m, m: "wet"} : {k, x, w: 0.2 * D, h: 1.8 * m, a: 0, m: "metal"}); sel = obs.length - 1; $("ex").value = ""; table(); update();
+}));
+$("clr").addEventListener("click", () => { obs = []; sel = 0; $("ex").value = ""; table(); update(); });
+function example(k) { if (!P) return; obs = EX[k](P.D, Math.max(P.h1, P.h2), P.h1, P.h2); sel = 0; pick = null; table(); update(); }
+$("ex").addEventListener("change", e => { if (e.target.value) example(e.target.value); });
+
+// ---- керування ----
+let rq = 0; const queue = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; update(); }); };
+function setA(i, v) { v = Math.max(-90, Math.min(90, Math.round(v * 10) / 10)); $("a" + i).value = v; $("a" + i + "r").value = v; }
+[1, 2].forEach(i => { $("a" + i + "r").addEventListener("input", e => { $("a" + i).value = e.target.value; queue(); }); $("a" + i).addEventListener("input", e => { $("a" + i + "r").value = e.target.value || 0; queue(); }); });
+$("aim1").addEventListener("click", () => { setA(1, angOf([P.D, P.h2 - P.h1])); update(); }); $("aim2").addEventListener("click", () => { setA(2, -angOf([P.D, P.h2 - P.h1])); update(); });
+let act = null;
+function hit(x, y) {
+  const o = obs[sel]; if (o) { const q = handle(o); if (Math.hypot(view.X(q[0]) - x, view.Y(q[1]) - y) < 14) return {t: "h", i: sel}; }
+  for (let i = obs.length - 1; i >= 0; i--) {
+    const c = corners(obs[i]).map(q => [view.X(q[0]), view.Y(q[1])]);
+    if (obs[i].k === "p") { const [a, b] = c, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / L / L)); if (Math.hypot(a[0] + t * (b[0] - a[0]) - x, a[1] + t * (b[1] - a[1]) - y) < 10) return {t: "m", i}; }
+    else { let s = false; for (let j = 0, k = c.length - 1; j < c.length; k = j++) if ((c[j][1] > y) !== (c[k][1] > y) && x < (c[k][0] - c[j][0]) * (y - c[j][1]) / (c[k][1] - c[j][1]) + c[j][0]) s = !s; if (s) return {t: "m", i}; }
+  }
+  const d = [[0, P.h1], [P.D, P.h2]].map(q => Math.hypot(view.X(q[0]) - x, view.Y(q[1]) - y)), n = d[0] < d[1] ? 0 : 1; return d[n] < view.pw * 0.22 ? {t: "a", i: n + 1} : null;
+}
+const at = e => { const r = $("cv").getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function move(e) {
+  const [x, y] = at(e), v = view, o = obs[act.i];
+  if (act.t === "a") { const ax = v.X(act.i === 1 ? 0 : P.D), ay = v.Y(act.i === 1 ? P.h1 : P.h2); if (Math.hypot(x - ax, y - ay) < 6) return; setA(act.i, Math.atan2((ay - y) / v.sy, Math.max(0, act.i === 1 ? x - ax : ax - x) / v.sx) / RAD); }
+  else if (act.t === "m") { o.x = Math.max(v.x0, Math.min(v.x1, v.ix(x) - act.dx)); if (o.k === "p") o.h = Math.max(0.5, Math.min(v.top, v.iy(y) - act.dy)); }
+  else if (o.k === "p") o.a = Math.max(-90, Math.min(90, Math.atan2(v.iy(y) - o.h, Math.max(0, v.ix(x) - o.x)) / RAD)); else o.h = Math.max(0.02 * v.top, Math.min(v.top, v.iy(y)));
+  if (act.t !== "a") values(); queue();
+}
+$("cv").addEventListener("pointerdown", e => {
+  if (!view || !P) return; const [x, y] = at(e); act = hit(x, y); if (!act) return; $("cv").setPointerCapture(e.pointerId); frozen = extent();
+  if (act.t !== "a") { sel = act.i; $("ex").value = ""; act.dx = view.ix(x) - obs[sel].x; act.dy = view.iy(y) - obs[sel].h; values(); draw(); draw2(); } else move(e);
+});
+$("cv").addEventListener("pointermove", e => { if (act) return move(e); if (!view) return; const h = hit(...at(e)); $("cv").style.cursor = !h ? "default" : h.t === "m" ? "move" : h.t === "h" ? "ns-resize" : "crosshair"; });
+["pointerup", "pointercancel"].forEach(n => $("cv").addEventListener(n, () => { if (!act) return; act = null; frozen = null; queue(); }));
+$("sw").addEventListener("change", draw2); $("rg").addEventListener("change", draw2);
+["vp", "vl", "vd"].forEach(id => $(id).addEventListener("change", draw)); $("pdb").addEventListener("change", draw4); $("vm").addEventListener("change", () => { mapStart(); draw(); });
+["D", "f", "u", "P", "pol", "h1", "h2", "gt"].forEach(id => $(id).addEventListener("input", queue));
+const redraw = () => { draw(); draw2(); draw3(); draw4(); if ($("vm").checked) colorbar(); };
+window.addEventListener("resize", redraw); window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+antennaUI(1, "yagi", 4, queue); antennaUI(2, "dipole", 0.5, queue);
+update(); $("ex").value = "wall"; example("wall");
+</script>
+</body>
+</html>
