@@ -59,6 +59,13 @@ canvas{touch-action:none}
 @media (prefers-color-scheme:dark){:root{--ob:rgba(240,160,112,.35)}}
 .sw-ob{background:var(--warn);clip-path:polygon(50% 0,100% 100%,0 100%);width:22px;height:16px;margin-left:7px;margin-right:7px;margin-top:2px}
 td input{width:auto;margin:0}
+.wh{margin:6px 0 2px;padding:6px 0 0;border-top:1px dashed var(--line);font-size:.84rem;line-height:1.4}
+.wh i{color:var(--muted)}
+.wh span{display:block;margin-top:3px;padding-left:14px;text-indent:-14px}
+.wh b{font:600 1.02rem "Cambria Math","STIX Two Math","Times New Roman",serif}
+.wh+small,.wh+small+small{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.wh+small+small{border-top:0;padding-top:0}
+@media (max-width:760px){table{display:block;overflow-x:auto}}
 </style>
 </head>
 <body>
@@ -82,14 +89,14 @@ td input{width:auto;margin:0}
   </section>
   <section class="panel" aria-label="Формули">
     <h2>Формули</h2>
-    <div class="fx"><p>Положення перешкоди відносно прямої видимості</p><code>u = h<sub>п</sub> − h(r₀)</code><small id="s1"></small></div>
-    <div class="fx"><p>Радіус n-ї зони в місці перешкоди</p><code>R<sub>n</sub> = √( n · λ · r₀ · ρ₀ / (r₀ + ρ₀) )</code><small id="s2"></small></div>
-    <div class="fx"><p>Пропускання матеріалу</p><code>T = 10<sup>−A/20</sup></code><small id="s3"></small></div>
-    <div class="fx"><p>Перекриття зони n</p><code>f<sub>n</sub> = S<sub>закр.n</sub> / S<sub>n</sub></code><small>Частка площі кільця зони n нижче вершини перешкоди (0…1). Для кола радіуса ρ: f(ρ) = 1 − arccos(u/ρ)/π</small></div>
-    <div class="fx"><p>Параметр дифракції на вершині</p><code>ν = u · √( 2(r₀ + ρ₀) / (λ · r₀ · ρ₀) )</code><small id="s4"></small></div>
-    <div class="fx"><p>Поле за непрозорою вершиною (інтеграл Френеля)</p><code>E<sub>п</sub>/E₀ = (1 + j)/2 · ∫<sub>ν</sub><sup>∞</sup> e<sup>−jπt²/2</sup> dt</code><small id="s5"></small></div>
-    <div class="fx"><p>Поле в приймачі з поглинанням і закритими вручну зонами</p><code>E/E₀ = 1 − (1 − T)(1 − E<sub>п</sub>/E₀) − 2(1 − T) · Σ (−1)<sup>n+1</sup> (1 − f<sub>n</sub>)</code><small>Сума — лише за зонами, закритими галочкою: непарні зменшують E, парні збільшують</small><small id="s7"></small></div>
-    <div class="fx"><p>Зміна рівня сигналу</p><code>L = −20 · lg |E / E₀|, дБ</code><small id="s6"></small></div>
+    <div class="fx"><p>Положення перешкоди відносно прямої видимості</p><code>u = h<sub>п</sub> − h(r₀)</code><div class="wh"><i>де</i><span><b>u</b> — висота вершини над лінією прямої видимості, м; від’ємна, якщо вершина розташована нижче</span><span><b>h<sub>п</sub></b> — висота вершини перешкоди над землею, м</span><span><b>h(r₀)</b> — висота лінії прямої видимості в перерізі перешкоди, м</span><span><b>r₀</b> — відстань від передавача до цієї точки траси, м</span></div><small id="s1"></small></div>
+    <div class="fx"><p>Радіус n-ї зони в місці перешкоди</p><code>R<sub>n</sub> = √( n · λ · r₀ · ρ₀ / (r₀ + ρ₀) )</code><div class="wh"><i>де</i><span><b>R<sub>n</sub></b> — радіус n-ї зони Френеля, м</span><span><b>n</b> — номер зони</span><span><b>λ</b> — довжина хвилі, м</span><span><b>r₀</b> — відстань від передавача до цієї точки траси, м</span><span><b>ρ₀</b> — відстань від цієї точки до приймача, м</span></div><small id="s2"></small></div>
+    <div class="fx"><p>Пропускання матеріалу</p><code>T = 10<sup>−A/20</sup></code><div class="wh"><i>де</i><span><b>T</b> — коефіцієнт пропускання за полем: відношення амплітуд хвилі за перешкодою і перед нею, 0…1</span><span><b>A</b> — послаблення хвилі в матеріалі перешкоди, дБ</span></div><small id="s3"></small></div>
+    <div class="fx"><p>Перекриття зони n</p><code>f<sub>n</sub> = S<sub>закр.n</sub> / S<sub>n</sub></code><div class="wh"><i>де</i><span><b>f<sub>n</sub></b> — коефіцієнт перекриття n-ї зони, 0…1</span><span><b>S<sub>закр.n</sub></b> — площа перекритої частини зони, м²</span><span><b>S<sub>n</sub></b> — повна площа зони, м²</span><span><b>f(ρ)</b> — перекрита частка кола радіуса ρ</span><span><b>ρ</b> — відстань від осі траси в площині перешкоди, м</span><span><b>u</b> — висота вершини над прямою видимістю, м</span></div><small>Частка площі кільця зони n нижче вершини перешкоди (0…1). Для кола радіуса ρ: f(ρ) = 1 − arccos(u/ρ)/π</small></div>
+    <div class="fx"><p>Параметр дифракції на вершині</p><code>ν = u · √( 2(r₀ + ρ₀) / (λ · r₀ · ρ₀) )</code><div class="wh"><i>де</i><span><b>ν</b> — безрозмірний параметр дифракції Френеля: висота краю перешкоди відносно лінії прямої видимості, нормована до розмірів зони Френеля; ν &gt; 0, якщо край вищий за цю лінію</span><span><b>u</b> — висота вершини над лінією прямої видимості, м</span><span><b>λ</b> — довжина хвилі, м</span><span><b>r₀</b> — відстань від передавача до цієї точки траси, м</span><span><b>ρ₀</b> — відстань від цієї точки до приймача, м</span></div><small id="s4"></small></div>
+    <div class="fx"><p>Поле за непрозорою вершиною (інтеграл Френеля)</p><code>E<sub>п</sub>/E₀ = (1 + j)/2 · ∫<sub>ν</sub><sup>∞</sup> e<sup>−jπt²/2</sup> dt</code><div class="wh"><i>де</i><span><b>E<sub>п</sub></b> — напруженість поля за абсолютно непрозорою перешкодою, В/м</span><span><b>E₀</b> — напруженість поля в тій самій точці за умов вільного простору, В/м</span><span><b>ν</b> — безрозмірний параметр дифракції Френеля: висота краю перешкоди відносно лінії прямої видимості, нормована до розмірів зони Френеля; ν &gt; 0, якщо край вищий за цю лінію</span><span><b>j</b> — уявна одиниця, j² = −1; комплексний запис враховує амплітуду й фазу поля</span><span><b>t</b> — змінна інтегрування (безрозмірна)</span></div><small id="s5"></small></div>
+    <div class="fx"><p>Поле в приймачі з поглинанням і закритими вручну зонами</p><code>E/E₀ = 1 − (1 − T)(1 − E<sub>п</sub>/E₀) − 2(1 − T) · Σ (−1)<sup>n+1</sup> (1 − f<sub>n</sub>)</code><div class="wh"><i>де</i><span><b>E</b> — напруженість електричного поля в точці приймання, В/м</span><span><b>E₀</b> — напруженість поля в тій самій точці за умов вільного простору, В/м</span><span><b>T</b> — коефіцієнт пропускання перешкоди за полем, 0…1</span><span><b>E<sub>п</sub></b> — напруженість поля за непрозорою перешкодою (попередня формула), В/м</span><span><b>n</b> — номер зони, перекритої вручну</span><span><b>f<sub>n</sub></b> — коефіцієнт перекриття цієї зони перешкодою</span><span><b>Σ</b> — сума за всіма зонами, перекритими вручну</span><span><b>(−1)<sup>n+1</sup></b> — знак внеску зони: поля сусідніх зон Френеля протифазні</span></div><small>Сума — лише за зонами, закритими галочкою: непарні зменшують E, парні збільшують</small><small id="s7"></small></div>
+    <div class="fx"><p>Зміна рівня сигналу</p><code>L = −20 · lg |E / E₀|, дБ</code><div class="wh"><i>де</i><span><b>L</b> — дифракційні втрати, дБ; від’ємне значення відповідає підсиленню сигналу</span><span><b>E</b> — напруженість електричного поля в точці приймання, В/м</span><span><b>E₀</b> — напруженість поля в тій самій точці за умов вільного простору, В/м</span></div><small id="s6"></small></div>
   </section>
 </div>
 <div class="col">

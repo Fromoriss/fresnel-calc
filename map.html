@@ -65,6 +65,12 @@ button:hover{border-color:var(--accent)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .sw-bad{height:0;border-top:4px solid var(--bad)}
 .leaflet-container{font:inherit}
+.wh{margin:6px 0 2px;padding:6px 0 0;border-top:1px dashed var(--line);font-size:.84rem;line-height:1.4}
+.wh i{color:var(--muted)}
+.wh span{display:block;margin-top:3px;padding-left:14px;text-indent:-14px}
+.wh b{font:600 1.02rem "Cambria Math","STIX Two Math","Times New Roman",serif}
+.wh+small,.wh+small+small{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.wh+small+small{border-top:0;padding-top:0}
 </style>
 </head>
 <body>
@@ -86,13 +92,13 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   </section>
   <section class="panel" aria-label="Формули">
     <h2>Формули</h2>
-    <div class="fx"><p>Довжина хвилі</p><code>λ = c / f, c = 3 · 10⁸ м/с</code><small id="s1"></small></div>
-    <div class="fx"><p>Підйом Землі в точці траси (кривизна)</p><code>Δh = r₀ · ρ₀ / (2 · k · R<sub>З</sub>)</code><small>R<sub>З</sub> = 6371 км; k = 4/3 з рефракцією, k = 1 без неї</small><small id="s2"></small></div>
-    <div class="fx"><p>Радіус першої зони</p><code>R₁ = √( λ · r₀ · ρ₀ / (r₀ + ρ₀) )</code><small id="s3"></small></div>
-    <div class="fx"><p>Висота рельєфу над прямою видимістю</p><code>u = H<sub>рел</sub> + Δh − h(r₀)</code><small id="s4"></small></div>
-    <div class="fx"><p>Параметр дифракції</p><code>ν = u · √( 2(r₀ + ρ₀) / (λ · r₀ · ρ₀) )</code><small id="s5"></small></div>
-    <div class="fx"><p>Поле за вершиною (інтеграл Френеля)</p><code>E/E₀ = (1 + j)/2 · ∫<sub>ν</sub><sup>∞</sup> e<sup>−jπt²/2</sup> dt, L = −20 · lg |E/E₀|</code><small id="s6"></small></div>
-    <div class="fx"><p>Дальність прямої видимості</p><code>r<sub>пр.в.</sub> [км] = 4,12 · ( √h₁ [м] + √h₂ [м] )</code><small>4,12 — з урахуванням рефракції, без неї 3,57</small><small id="s7"></small></div>
+    <div class="fx"><p>Довжина хвилі</p><code>λ = c / f, c = 3 · 10⁸ м/с</code><div class="wh"><i>де</i><span><b>λ</b> — довжина хвилі, м</span><span><b>c</b> — швидкість світла, 3 · 10⁸ м/с</span><span><b>f</b> — частота, Гц</span></div><small id="s1"></small></div>
+    <div class="fx"><p>Підйом Землі в точці траси (кривизна)</p><code>Δh = r₀ · ρ₀ / (2 · k · R<sub>З</sub>)</code><div class="wh"><i>де</i><span><b>Δh</b> — висота сферичної поверхні Землі над хордою траси в заданій точці, м</span><span><b>r₀</b> — відстань від передавача до цієї точки траси, м</span><span><b>ρ₀</b> — відстань від цієї точки до приймача, м</span><span><b>k</b> — коефіцієнт еквівалентного радіуса Землі: 4/3 для стандартної рефракції, 1 без її врахування</span><span><b>R<sub>З</sub></b> — радіус Землі, 6371 км</span></div><small id="s2"></small></div>
+    <div class="fx"><p>Радіус першої зони</p><code>R₁ = √( λ · r₀ · ρ₀ / (r₀ + ρ₀) )</code><div class="wh"><i>де</i><span><b>R₁</b> — радіус першої зони Френеля, м</span><span><b>λ</b> — довжина хвилі, м</span><span><b>r₀</b> — відстань від передавача до цієї точки траси, м</span><span><b>ρ₀</b> — відстань від цієї точки до приймача, м</span></div><small id="s3"></small></div>
+    <div class="fx"><p>Висота рельєфу над прямою видимістю</p><code>u = H<sub>рел</sub> + Δh − h(r₀)</code><div class="wh"><i>де</i><span><b>u</b> — висота рельєфу над лінією прямої видимості, м; від’ємна, якщо рельєф нижчий</span><span><b>H<sub>рел</sub></b> — висота рельєфу над рівнем моря, м</span><span><b>Δh</b> — підйом Землі через кривизну, м</span><span><b>h(r₀)</b> — висота лінії прямої видимості в заданій точці, м</span><span><b>r₀</b> — відстань від передавача до цієї точки траси, м</span></div><small id="s4"></small></div>
+    <div class="fx"><p>Параметр дифракції</p><code>ν = u · √( 2(r₀ + ρ₀) / (λ · r₀ · ρ₀) )</code><div class="wh"><i>де</i><span><b>ν</b> — безрозмірний параметр дифракції Френеля: висота краю перешкоди відносно лінії прямої видимості, нормована до розмірів зони Френеля; ν &gt; 0, якщо край вищий за цю лінію</span><span><b>u</b> — висота вершини над лінією прямої видимості, м</span><span><b>λ</b> — довжина хвилі, м</span><span><b>r₀</b> — відстань від передавача до цієї точки траси, м</span><span><b>ρ₀</b> — відстань від цієї точки до приймача, м</span></div><small id="s5"></small></div>
+    <div class="fx"><p>Поле за вершиною (інтеграл Френеля)</p><code>E/E₀ = (1 + j)/2 · ∫<sub>ν</sub><sup>∞</sup> e<sup>−jπt²/2</sup> dt, L = −20 · lg |E/E₀|</code><div class="wh"><i>де</i><span><b>E</b> — напруженість електричного поля в точці приймання, В/м</span><span><b>E₀</b> — напруженість поля в тій самій точці за умов вільного простору, В/м</span><span><b>ν</b> — безрозмірний параметр дифракції Френеля: висота краю перешкоди відносно лінії прямої видимості, нормована до розмірів зони Френеля; ν &gt; 0, якщо край вищий за цю лінію</span><span><b>j</b> — уявна одиниця, j² = −1; комплексний запис враховує амплітуду й фазу поля</span><span><b>t</b> — змінна інтегрування (безрозмірна)</span><span><b>L</b> — дифракційні втрати, дБ</span></div><small id="s6"></small></div>
+    <div class="fx"><p>Дальність прямої видимості</p><code>r<sub>пр.в.</sub> [км] = 4,12 · ( √h₁ [м] + √h₂ [м] )</code><div class="wh"><i>де</i><span><b>r<sub>пр.в.</sub></b> — дальність прямої видимості, км</span><span><b>h₁</b> — висота передавальної антени, м</span><span><b>h₂</b> — висота приймальної антени, м</span><span><b>4,12</b> — коефіцієнт, що враховує стандартну тропосферну рефракцію (k = 4/3); за k = 1 дорівнює 3,57</span></div><small id="s7"></small></div>
   </section>
 </div>
 <div class="col">

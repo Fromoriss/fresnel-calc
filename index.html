@@ -52,6 +52,12 @@ h2{font-size:1.05rem;margin:0 0 12px}
 .sw-dash{height:0;border-top:2px dashed var(--warn)}
 .sw-gr{height:0;border-top:4px solid var(--ground)}
 .sw-r{height:14px;width:0;border-left:2px solid var(--ink);margin-left:16px;margin-right:18px}
+.wh{margin:6px 0 2px;padding:6px 0 0;border-top:1px dashed var(--line);font-size:.84rem;line-height:1.4}
+.wh i{color:var(--muted)}
+.wh span{display:block;margin-top:3px;padding-left:14px;text-indent:-14px}
+.wh b{font:600 1.02rem "Cambria Math","STIX Two Math","Times New Roman",serif}
+.wh+small,.wh+small+small{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.wh+small+small{border-top:0;padding-top:0}
 </style>
 </head>
 <body>
@@ -80,11 +86,11 @@ h2{font-size:1.05rem;margin:0 0 12px}
   </section>
   <section class="panel" aria-label="Формули">
     <h2>Формули</h2>
-    <div class="fx"><p>Довжина хвилі</p><code>λ = c / f</code><small id="s1"></small></div>
-    <div class="fx"><p>Радіус n-ї зони в довільній точці траси</p><code>R<sub>n</sub> = √( n · λ · r₀ · ρ₀ / (r₀ + ρ₀) )</code><small>r₀ і ρ₀ — відстані від точки траси до передавача та приймача</small></div>
-    <div class="fx"><p>Радіус у середині траси (там зона найширша)</p><code>R<sub>n</sub> = ½ · √( n · λ · (r₀ + ρ₀) )</code><small id="s3"></small></div>
-    <div class="fx"><p>Лінія прямої видимості</p><code>h(x) = h₁ + (h₂ − h₁) · x / (r₀ + ρ₀)</code><small>x — відстань від передавача, h₁ і h₂ — висоти антен</small></div>
-    <div class="fx"><p>Дальність прямої видимості</p><code>r<sub>пр.в.</sub> [км] = 4,12 · ( √h₁ [м] + √h₂ [м] )</code><small>4,12 — з урахуванням тропосферної рефракції, без неї 3,57</small><small id="s5"></small></div>
+    <div class="fx"><p>Довжина хвилі</p><code>λ = c / f</code><div class="wh"><i>де</i><span><b>λ</b> — довжина хвилі, м</span><span><b>c</b> — швидкість світла, 3 · 10⁸ м/с</span><span><b>f</b> — частота, Гц</span></div><small id="s1"></small></div>
+    <div class="fx"><p>Радіус n-ї зони в довільній точці траси</p><code>R<sub>n</sub> = √( n · λ · r₀ · ρ₀ / (r₀ + ρ₀) )</code><div class="wh"><i>де</i><span><b>R<sub>n</sub></b> — радіус n-ї зони Френеля, м</span><span><b>n</b> — порядковий номер зони</span><span><b>λ</b> — довжина хвилі, м</span><span><b>r₀</b> — відстань від передавача до цієї точки траси, м</span><span><b>ρ₀</b> — відстань від цієї точки до приймача, м</span></div></div>
+    <div class="fx"><p>Радіус у середині траси (там зона найширша)</p><code>R<sub>n</sub> = ½ · √( n · λ · (r₀ + ρ₀) )</code><div class="wh"><i>де</i><span><b>R<sub>n</sub></b> — найбільший радіус n-ї зони, м</span><span><b>n</b> — номер зони</span><span><b>λ</b> — довжина хвилі, м</span><span><b>r₀ + ρ₀</b> — довжина траси, м</span></div><small id="s3"></small></div>
+    <div class="fx"><p>Лінія прямої видимості</p><code>h(x) = h₁ + (h₂ − h₁) · x / (r₀ + ρ₀)</code><div class="wh"><i>де</i><span><b>h(x)</b> — висота лінії прямої видимості в точці x, м</span><span><b>x</b> — відстань від передавача, м</span><span><b>h₁</b> — висота передавальної антени, м</span><span><b>h₂</b> — висота приймальної антени, м</span><span><b>r₀ + ρ₀</b> — довжина траси, м</span></div></div>
+    <div class="fx"><p>Дальність прямої видимості</p><code>r<sub>пр.в.</sub> [км] = 4,12 · ( √h₁ [м] + √h₂ [м] )</code><div class="wh"><i>де</i><span><b>r<sub>пр.в.</sub></b> — дальність прямої видимості, км</span><span><b>h₁</b> — висота передавальної антени, м</span><span><b>h₂</b> — висота приймальної антени, м</span><span><b>4,12</b> — коефіцієнт, що враховує стандартну тропосферну рефракцію (k = 4/3); за k = 1 дорівнює 3,57</span></div><small id="s5"></small></div>
   </section>
 </div>
 <div class="col">
